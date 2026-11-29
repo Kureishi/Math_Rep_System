@@ -16,9 +16,10 @@ from modules.followup import answer_followup
 from modules.vector_utils import vector_summary
 from modules.plotter import build_vector_plot, build_descent_path_plot, build_motion_diagram
 from modules.plot_snapshot import snapshot_vector_plot, snapshot_motion_diagram_gif
-from modules import history
+from modules import history, matrix_links
 from ui.cache import cached
 from ui.common import snapshot_button, gif_download_button
+from ui.next_steps import render_next_steps
 from ui.theme import badge_row
 
 
@@ -310,6 +311,8 @@ def render_matrix_view(model: ProblemModel):
             st.success(matrix_result.classification)
         else:
             st.error(matrix_result.classification)
+        # the same system in the Matrix workbench: row reduction step by step, rank test, Cramer's rule, a picture of what A does
+        render_next_steps(matrix_links.for_linear_system(matrix_result.A, matrix_result.b), "solver_matrix")
 
 
 

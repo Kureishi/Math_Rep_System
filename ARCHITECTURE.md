@@ -134,6 +134,10 @@ math-rep-system/
 │   │                          #   page's imports up front. The mode list itself is declared
 │   │                          #   one file per mode in modules/modes/ (see mode_registry.py);
 │   │                          #   this table, the sidebar and the palette are derived from it
+│   ├── matrix.py                # the Matrix workbench page: editor, Operations / Expression / 3-way arrays / Guide tabs
+│   ├── matrix_inputs.py         # the matrix store, bracket-grid / spreadsheet editors, paste, upload, library, parameters
+│   ├── matrix_results.py        # one renderer for every OpResult: equations, checks, pictures, working, keep-as-matrix, exports
+│   ├── matrix_arrays_page.py    # the 3-way array editor (a tab per depth slice), operations and cube / slice pictures
 │   ├── a11y.py                  # show_figure: every chart goes through it (Streamlit's light/dark theme,
 │   │                          #   colour-blind-safe colours, wrapped subplot titles, the animation speed /
 │   │                          #   reduce-motion settings, text description for screen readers)
@@ -252,6 +256,23 @@ math-rep-system/
     │                              #   via the shared "swinging compass" construction) --
     │                              #   also reachable from word-problem extraction via
     │                              #   ProblemModel.geometry, not just the standalone mode
+    ├── matrix_core.py              # matrix workbench input/output, Streamlit-free: cell grids -> SymPy through the safe
+    │                              #   parser (decimals become exact fractions), paste formats (Python, MATLAB, LaTeX, rows),
+    │                              #   the library of named matrices, square-bracket LaTeX, the exact-vs-numeric policy
+    ├── matrix_steps.py             # Gauss-Jordan / inverse / determinant elimination that RECORDS every row operation,
+    │                              #   checked against SymPy's rref()/det(); wall-clock limited so symbolic entries cannot freeze it
+    ├── matrix_framework.py         # OpResult (equations, steps, evaluated checks, notes, outputs), the @operation registry,
+    │                              #   run_operation (whole-operation time limit, every failure a MatrixOpError), check_equal
+    ├── matrix_ops.py               # arithmetic, determinant, norms, rank, inverse, subspaces, properties, linear systems, least squares
+    ├── matrix_decomp.py            # eigen-decomposition (exact, with a numeric fallback), Jordan, LU, QR, Cholesky, SVD, pinv, Gram-Schmidt
+    ├── matrix_apps.py              # f(tA), definiteness, change of basis, Markov chains, normal modes, PCA
+    ├── matrix_calc.py              # Jacobian, Hessian, d/dt of a matrix, integrals of a matrix, eigenvalues against a parameter
+    ├── matrix_ode.py               # x' = Ax (+f), companion-matrix ODEs, x' = A(t)x (closed form only when A(t) commutes), classification
+    ├── matrix_arrays.py            # 3-way arrays as depth slices: unfoldings, mode products, HOSVD, CP-ALS
+    ├── matrix_expr.py              # `A*B - 2*C^T` evaluated from a hand-walked syntax tree, exactly and again with NumPy
+    ├── matrix_plots.py             # the workbench's Plotly figures (palette colours only)
+    ├── matrix_links.py             # hand-offs to Tensor calculus, Circuits, Curve fitting, Discover (and the solver -> workbench payload)
+    ├── matrix_catalog.py           # imports every operation module, so the registry is complete wherever it is used
     ├── tensor_calculus.py          # classical (index-based) tensor calculus on a
     │                              #   Riemannian manifold given a metric: Christoffel
     │                              #   symbols, curvature, covariant derivatives, and
@@ -793,6 +814,35 @@ Decisions and operational details that don't belong in the README.
     declared positive for that algebra, and the numerical equivalence check solves with real counterparts, because a derivative can be negative.
   - *Notebooks that cannot lie.* `make_record` execs the SAME code cells the notebook contains to obtain the recorded numbers; the tests execute every
     exported notebook, and tamper with a recorded value to prove the check can fail.
+- **Matrix workbench** (`modules/matrix_*.py`, `ui/matrix*.py`). The principle is the same as the other labs -- no result without evidence --
+  but there are ~50 operations, so the evidence is built into the framework rather than repeated per operation.
+  - *One result type, one renderer.* Every operation is a function `(A, B, params) -> OpResult` registered with `@operation`; `OpResult` carries the
+    equations (the operation written with its matrices), the working, the checks, notes and the named outputs. The page, the tests and the hand-offs all read
+    the same object, so adding an operation is one function and it shows up with its working, checks, pictures and exports. The catalogue test requires
+    every registered operation to have a sample input whose checks all pass.
+  - *Checks are evaluated, and independent of the code they check.* `check_equal` first tries to PROVE two matrices equal (the difference simplifies to the zero
+    matrix, under a time limit) and otherwise compares numerically at a generic parameter point, reporting the largest difference. The row-reduction trace is compared
+    with SymPy's `rref()`; products, inverses, eigenvectors and functions with NumPy/SciPy; a solution by substitution; a differential-equation solution by
+    substitution AND by an independent DOP853 integration.
+  - *Exact where it is short, numeric where it is not, and it says which.* Decimals typed into a cell are read as exact fractions (0.1 is 1/10), so a typed matrix
+    is not silently a floating-point one. Eigenvalues are written out exactly unless the characteristic polynomial has an irreducible factor of degree 3 or more
+    (a casus-irreducibilis cubic produced a page of complex radicals and an unbounded `simplify`): then the exact polynomial is kept and the roots are numeric.
+  - *Nothing can freeze the page.* Individual exact steps have short limits and fall back to numeric ones; symbolic elimination has a wall-clock limit (a fully
+    symbolic 8 × 8 reduction ran for minutes before it had one); and `run_operation` wraps the whole operation in a ceiling. A timed-out thread cannot be
+    killed, so the real fix is not to start unbounded work -- hence the degree test and the elimination limit rather than the ceiling alone.
+  - *3D means 3-way.* A rank-3 array has no determinant, inverse or eigenvalues, so none are offered; the page says so. The array is stored as depth slices
+    (each an ordinary matrix); unfoldings use the Kolda-Bader convention (verified in the tests against hand-indexed entries), mode products use
+    (T x_n U)_(n) = U T_(n), and CP-ALS is validated by recovering a known rank-one array exactly.
+  - *Safe expression and cell input.* Cells go through the quantum modules' safe parser; `A*B - 2*C^T` is parsed to a syntax tree and walked by hand (names,
+    numbers, `+ - * / ^ @` and a whitelist of functions). `^` is mapped to `**` BEFORE parsing: Python's `^` is XOR, which binds looser than `*` and `+` and reads
+    `A^-1*b` as `A^(-1*b)` (a regression test pins this). Library text fields (an angle, a list of points) use the same parser, never `sympify`: the first version
+    passed the angle to `sympify`, which evaluates code, and a test that fed it `__import__` found it.
+  - *Streamlit state.* Cell widgets carry a per-matrix version in their key; anything that changes a matrix from outside the grid (library, paste, upload, "use result",
+    a hand-off, a template) bumps the version so fresh widgets read the new content, because a widget's value cannot be set after it is drawn. The store keeps entries
+    outside the shown size, so shrinking and regrowing a matrix restores them. Brackets are CSS on a keyed container using `currentColor`, so they follow the theme.
+  - *Hand-offs are real or absent.* A button is offered only when the destination has an input that accepts the data (`tensor_coords` / `metric_i_j`, the circuits
+    `ck_p_den`, `fit_csv_paste`, the discovery paste), found through the mode registry; a missing mode drops its button. The reverse direction (solver -> workbench)
+    is one JSON payload applied before the page's widgets exist.
 - **Statistical mechanics** (`modules/sm_*.py`, `ui/statmech.py`). Same principle: each tool returns a `CheckList`, each check
   pairs the computation with an exact or independently computed result.
   - *Seeds.* `sm_common.resolve_seed` is the one place the project's convention lives: `seed=None` means "draw a fresh

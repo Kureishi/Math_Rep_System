@@ -115,7 +115,8 @@ Markdown, PDF, Python, or a Jupyter notebook.
 **Solving and checking**
 - **Matrix systems** (`matrix_utils.py`): a genuine linear system is also shown
   as `A x = b`, with its determinant, eigenvalues, and a rank-based verdict
-  (unique, infinitely many, or inconsistent).
+  (unique, infinitely many, or inconsistent), and opens in the **Matrix workbench**
+  (below) with one click.
 - **Vectors** (`vector_utils.py`): variables can be vectors, used through `dot`,
   `cross`, `magnitude`, `unit`, `angle_between`, `distance` and `Point`.
 - **Numerical fallback** (`numerical_fallback.py`): approximate roots for
@@ -352,6 +353,42 @@ Markdown, PDF, Python, or a Jupyter notebook.
     the first-order part of the full nonlinear one); an animated ring of test masses; the quadrupole formula for
     a circular binary or your own point-mass trajectories (symbolic, compared with the textbook amplitudes and
     Peters' power); and an inspiral chirp integrated numerically against its closed form.
+- **Matrix workbench** (`🔢` mode; no LLM involved). Enter a matrix cell by cell inside square brackets
+  (choose rows × columns; the grid keeps what you typed if you shrink and regrow it), or in a spreadsheet editor for up to
+  60 × 60, or paste `[[1,2],[3,4]]`, MATLAB `[1 2; 3 4]`, a LaTeX `bmatrix` body, or rows copied from Excel; upload a CSV; or
+  fill from a library (identity, rotations, shears, Hilbert, Vandermonde, graph Laplacians, a Markov chain, Pauli, DFT, a
+  companion matrix, seeded random). Cells are expressions (`1/3`, `sqrt(2)`, `a+1`, `I`); decimals are read as the exact fractions
+  typed. Everything below is computed exactly for small matrices (fractions, radicals, symbolic parameters) and numerically for
+  large ones, says which, and ends with checks that are actually evaluated (recombine the factors, substitute the solution,
+  compare with NumPy, test the identity) with the numbers behind each verdict.
+  - *Basics*: sum, product, powers, Hadamard and Kronecker products, transpose, trace, determinant (by elimination, with the
+    steps), norms and the condition number, rank, the inverse by Gauss–Jordan on [A | I], the four fundamental subspaces, and a
+    classification (symmetric, orthogonal, nilpotent, idempotent, definite, sparsity). Row reduction is listed step by step and
+    animated.
+  - *Linear systems*: A x = b told apart as unique, infinitely many (particular solution plus directions) or none (answered by
+    least squares), with Cramer's rule where it applies; least squares with the normal equations, projection and residual.
+  - *Eigen & factorisations*: characteristic polynomial, eigenvalues with algebraic and geometric multiplicity, eigenvectors,
+    P D P⁻¹, the orthogonal Q Λ Qᴴ for a symmetric matrix, Jordan form for a defective one, Gershgorin discs; LU, QR, Cholesky,
+    SVD (with the best rank-k approximation), pseudo-inverse, Gram–Schmidt. An irreducible cubic or higher keeps its exact
+    polynomial and gets numeric roots rather than a page of nested radicals.
+  - *Functions & applications*: e^{tA}, sin, cos, sinh, cosh, √ and log of a matrix; definiteness and quadratic forms (the
+    second-derivative test); change of basis; Markov chains (classes, period, stationary distribution, absorption); normal modes
+    of a mass–spring system; principal component analysis.
+  - *Calculus*: Jacobian with linearisation and equilibrium type, gradient/Hessian/critical points, d/dt of a matrix (Jacobi's
+    formula, d(A⁻¹)/dt, the product rule), ∫ A dt, and eigenvalues against a parameter with the stability changes located.
+  - *Linear ODEs*: x′ = A x (+ f) in closed form with the eigenmodes, equilibrium classification and phase portrait; a
+    higher-order ODE through its companion matrix; x′ = A(t) x, in closed form only after the commutator test says it is valid.
+  - *3-way arrays* (the "3D matrix"): a depth dimension, edited as slices. A rank-3 array is a tensor, not a matrix, so no
+    determinant or eigenvalues are offered; what exists is offered: slice-wise operations, unfoldings, mode products, batched
+    products, Tucker (HOSVD) and CP decompositions, with cube and slice pictures.
+  - *Expressions*: `A*B - 2*B^T`, `A^-1*b`, `A^3 + 2*Id`, `det(A*B)`, `kron(A, B)`, evaluated with every intermediate matrix shown
+    and cross-checked against an independent NumPy evaluation (never `eval`).
+  - *Pictures*: heat maps, what a 2 × 2 or 3 × 3 matrix does to the unit grid / cube / circle / sphere (with the eigenvector lines
+    and singular axes), eigenvalues in the complex plane with Gershgorin discs, phase portraits, solution curves, eigenvalue
+    sweeps, level curves, surfaces with critical points, mode shapes, scree and score plots.
+  - *Links*: a solved linear system in the word-problem solver has an "Open in the Matrix workbench" button; from the
+    workbench a symmetric matrix opens as a metric in Tensor calculus, a state matrix's characteristic polynomial as a plant in
+    the Circuits & control lab, a two-column matrix as data in Curve fitting, and a simulated trajectory in Discover equations.
 - **Quantum mechanics** (`⚛️` mode; no LLM involved; ħ = m = 1 unless you change them). Five tools, each
   of which checks its own result and shows what it checked:
   - *Eigenstates*: the 1D Schrödinger equation for a library of potentials (box, oscillator, finite well,
