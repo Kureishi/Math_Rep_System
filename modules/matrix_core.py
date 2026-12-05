@@ -186,6 +186,24 @@ def _latex_to_plain(s: str) -> str:
     return s.replace("{", "(").replace("}", ")")
 
 
+def _strip_outer(s: str) -> str:
+    """Remove ONE pair of brackets that encloses the whole text, e.g. '[1, sqrt(2)]' -> '1, sqrt(2)'. (str.strip("[]()") would also eat the
+    closing parenthesis of a final entry such as sqrt(2).)"""
+    s = s.strip()
+    pairs = {"[": "]", "(": ")"}
+    if len(s) >= 2 and s[0] in pairs and s[-1] == pairs[s[0]]:
+        depth = 0
+        for i, ch in enumerate(s):
+            if ch in "([{":
+                depth += 1
+            elif ch in ")]}":
+                depth -= 1
+            if depth == 0 and i < len(s) - 1:
+                return s                      # the opening bracket closes before the end: it does not enclose everything
+        return s[1:-1].strip()
+    return s
+
+
 def parse_matrix_text(text: str) -> list[list[str]]:
     """Cell texts from pasted text. Understands, in this order:
          LaTeX      \\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}   (also pmatrix, matrix, array; or just 1 & 2 \\\\ 3 & 4)
@@ -206,8 +224,8 @@ def parse_matrix_text(text: str) -> list[list[str]]:
         rows = [[c.strip() for c in _split_top_level(r, "&")] for r in re.split(r"\\\\", body) if r.strip()]
     elif raw.lstrip().startswith(("[[", "((", "[ [", "( (")):
         inner = raw.strip()[1:-1] if raw.strip()[-1] in "])" else raw.strip()[1:]
-        rows = [[c.strip() for c in _split_top_level(r.strip().strip("[]()").strip(), ",")]
-                for r in _split_top_level(inner, ",") if r.strip().strip("[]()").strip()]
+        rows = [[c.strip() for c in _split_top_level(_strip_outer(r), ",")]
+                for r in _split_top_level(inner, ",") if _strip_outer(r)]
         if not rows:
             raise MatrixInputError("Could not find any rows in that nested list.")
     elif raw.startswith("[") and raw.endswith("]") and ("\n" not in raw or ";" in raw):
@@ -221,7 +239,7 @@ def parse_matrix_text(text: str) -> list[list[str]]:
     else:
         rows = []
         for line in raw.splitlines():
-            line = line.strip().strip("[]()").strip()
+            line = _strip_outer(line)
             if not line:
                 continue
             cells: list[str]

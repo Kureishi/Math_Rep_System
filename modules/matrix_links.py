@@ -29,6 +29,7 @@ PAGE_MATRIX = "ui.matrix"
 PAGE_TENSOR = "ui.tensor"
 PAGE_CIRCUITS = "ui.circuits"
 PAGE_FIT = "ui.curve_fitting"
+PAGE_QINFO = "ui.qinfo"
 INCOMING_KEY = "mx_incoming"
 MAX_METRIC_DIM = 4
 
@@ -116,6 +117,30 @@ def fit_step(a: sp.Matrix) -> ns.NextStep | None:
                  PAGE_FIT, {"fit_csv_paste": ns.csv_for(arr[:, 0], arr[:, 1])})
 
 
+def _text(a: sp.Matrix) -> str:
+    return "[" + ", ".join("[" + ", ".join(sp.sstr(a[i, j]) for j in range(a.cols)) + "]" for i in range(a.rows)) + "]"
+
+
+def quantum_steps(a: sp.Matrix) -> list[ns.NextStep]:
+    """A Hermitian matrix can be a Hamiltonian; one that is also positive semi-definite with trace 1 is a density matrix."""
+    n = a.rows
+    if a.rows != a.cols or not 2 <= n <= 24 or free_parameters(a) or not is_exact(a):
+        return []
+    try:
+        if not (a - a.H).applyfunc(sp.simplify).is_zero_matrix:
+            return []
+        arr = to_numpy(a)
+    except (ValueError, TypeError):
+        return []
+    out: list[ns.NextStep | None] = []
+    if n <= 16 and abs(np.trace(arr).real - 1) < 1e-9 and np.linalg.eigvalsh(arr).min() >= -1e-9:
+        out.append(_step("density", "🧬 Analyse it as a density matrix (Quantum information)", "purity, entropy and — across a cut — entanglement measures, with the checks that ρ is a valid state",
+                         PAGE_QINFO, {"qi_state_kind": "rho", "qi_rho_text": _text(a), "qi_dims_rho": ", ".join(["2"] * int(round(np.log2(n)))) if 2 ** int(round(np.log2(n))) == n else str(n)}))
+    out.append(_step("hamiltonian", "🧬 Use it as a Hamiltonian in Open dynamics (Quantum information)", "add decay and dephasing and follow the Lindblad evolution, its steady state and relaxation spectrum",
+                     PAGE_QINFO, {"qi_dyn_model": "custom", "qi_c_h": _text(a)}))
+    return [s for s in out if s]
+
+
 def trajectory_steps(t: Any, x: Any, names: list[str] | None = None) -> list[ns.NextStep]:
     """A simulated trajectory handed to equation discovery (can the matrix A be recovered from the data?)."""
     arr = np.asarray(x)
@@ -133,6 +158,8 @@ def for_result(op_key: str, a: sp.Matrix | None, params: list[str], outputs: dic
     try:
         if a is not None:
             steps.append(metric_step(a, params))
+            if op_key in ("eigen", "properties", "definiteness", "function", "markov"):
+                steps.extend(quantum_steps(a))
             if op_key in ("eigen", "linear_ode", "jordan", "function", "properties", "determinant", "inverse"):
                 steps.append(plant_step(a))
             if op_key in ("pca", "lstsq", "properties", "rank", "svd"):
@@ -142,3 +169,36 @@ def for_result(op_key: str, a: sp.Matrix | None, params: list[str], outputs: dic
     except (ValueError, TypeError, KeyError, sp.SympifyError, sp.matrices.exceptions.MatrixError):
         return [s for s in steps if s is not None]
     return [s for s in steps if s is not None][:4]
+
+
+# ------------------------------------------------------------------------------------------ hand-offs FROM other modes TO the workbench
+
+def array_to_matrix(a: Any, digits: int = 12) -> sp.Matrix:
+    """A NumPy array (real or complex, 1-D = column) as an exact-rational SymPy matrix rounded to `digits` decimals, so that the cell
+    texts are short, readable and read back as the same numbers (a complex entry becomes  a + b*I)."""
+    arr = np.atleast_2d(np.asarray(a))
+    if arr.ndim == 2 and np.asarray(a).ndim == 1:
+        arr = arr.T
+
+    def part(v: float) -> sp.Expr:
+        if abs(v) <= 10 ** -digits:
+            return sp.Integer(0)
+        nice = sp.nsimplify(v, [sp.sqrt(2), sp.sqrt(3)], tolerance=1e-11, rational=False)     # 0.7071067811865476 -> sqrt(2)/2 (a few entries: not a hot path)
+        if nice.is_number and abs(float(nice) - v) <= 1e-10 * max(1.0, abs(v)) and sp.count_ops(nice) <= 6:
+            return nice
+        return sp.Rational(str(round(v, digits)))
+
+    def entry(x: Any) -> sp.Expr:
+        c = complex(x)
+        return part(c.real) + sp.I * part(c.imag)
+    return sp.Matrix(arr.shape[0], arr.shape[1], lambda i, j: entry(arr[i, j]))
+
+
+def open_in_workbench(label: str, reason: str, matrices: dict[str, Any], *, select: str | None = None, operation: str | None = None, key: str = "workbench") -> ns.NextStep | None:
+    """A hand-off button that opens the given matrices (NumPy or SymPy) in the Matrix workbench, optionally with an operation chosen.
+    Returns None when the matrices are too large or the workbench mode is not installed."""
+    mats = {name: (m if isinstance(m, sp.MatrixBase) else array_to_matrix(m)) for name, m in matrices.items()}
+    if not mats or any(m.rows > MAX_DIM or m.cols > MAX_DIM for m in mats.values()):
+        return None
+    first = select or next(iter(mats))
+    return _step(key, label, reason, PAGE_MATRIX, {INCOMING_KEY: payload(mats, [], select=first, operation=operation, pick=(first, None) if operation else None)})

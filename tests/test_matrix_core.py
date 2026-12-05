@@ -286,3 +286,12 @@ def test_library_text_fields_are_never_evaluated_as_python():
         with pytest.raises(mc.MatrixInputError):
             mc.build_library("rotation2", deg=bad)
     assert abs(float(sp.N(mc.build_library("rotation2", deg="22.5")[0, 0])) - np.cos(np.radians(22.5))) < 1e-12
+
+
+@pytest.mark.parametrize("text", ["[[1, sqrt(2)], [3, 4]]", "[[sqrt(2), 1], [4, sqrt(3)]]", "[1 sqrt(2); 3 4]", "1, sqrt(2)\n3, 4", "1 sqrt(2)\n3 4", "((1, sqrt(2)), (3, 4))",
+                                  "\\begin{bmatrix} 1 & \\sqrt{2} \\\\ 3 & 4 \\end{bmatrix}", "[[1/sqrt(2), 1/sqrt(2)], [1/sqrt(2), -1/sqrt(2)]]"])
+def test_entries_ending_in_a_closing_parenthesis_survive_every_paste_format(text):
+    """Regression: str.strip('[]()') removed the final ')' of an entry such as sqrt(2), so '[[1, sqrt(2)], [3, 4]]' failed to read."""
+    rows = mc.parse_matrix_text(text)
+    m = mc.grid_to_matrix(rows)
+    assert m.shape == (2, 2) and all(e.is_number for e in m)

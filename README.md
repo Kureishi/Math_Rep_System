@@ -389,6 +389,31 @@ Markdown, PDF, Python, or a Jupyter notebook.
   - *Links*: a solved linear system in the word-problem solver has an "Open in the Matrix workbench" button; from the
     workbench a symmetric matrix opens as a metric in Tensor calculus, a state matrix's characteristic polynomial as a plant in
     the Circuits & control lab, a two-column matrix as data in Curve fitting, and a simulated trajectory in Discover equations.
+- **Optics: transfer matrices & polarization** (`🔭` mode; no LLM involved). Three tools, each computed live and each ending with evaluated checks.
+  - *Rays & beams*: type a system (`free 100, lens 50, free 100`; `mirror`, `interface`, `slab`, `thicklens`; symbols allowed, so a matrix can come out as a
+    formula in d and f). You get the ABCD matrix written as a product, the determinant against the index ratios of the elements, focal length and focal planes, the
+    image for an object distance, traced rays, a Gaussian beam (q-parameter, new waist, Rayleigh range) and resonator stability (|A + D|/2 < 1, the self-consistent mode).
+    Checks: rays traced by the refraction and lens laws agree with the matrix, the thin-lens equation, Self's waist formula, the g-parameter criterion and the closed-form
+    mirror radius.
+  - *Polarization*: Jones vectors, Stokes vectors and Mueller matrices through polarizers, wave plates, rotators, ND filters, partial polarizers and depolarizers; the
+    state after every element, its ellipse, the Poincaré-sphere path, the total Jones and Mueller matrices and a rotating-analyzer curve. The sign conventions are stated
+    on the page and pinned by tests (a quarter-wave plate with its fast axis horizontal turns 45° light into LEFT-circular light). Checks: the Stokes inequality, energy,
+    unitarity of lossless elements, Jones against Mueller, Cloude's positivity test for every Mueller matrix, a retarder as a rotation of the Poincaré sphere, Malus' law.
+  - *Thin films and photonic crystals*: the transfer-matrix method for a multilayer (s and p, any angle, complex indices): R, T, A against wavelength or angle, the index
+    profile, Bragg mirrors, anti-reflection coatings, Fabry–Perot filters, and the Bloch band structure with its gaps. Checks: the Fresnel formulas, Brewster's angle, total
+    internal reflection, R + T = 1 and det M = 1 for lossless stacks, reciprocity through the reversed stack, the quarter-wave and Bragg closed forms, the stop-band width.
+  - Matrices (the system matrix, Mueller and Jones matrices, the stack matrix) open in the Matrix workbench with one click.
+- **Quantum information & open systems** (`🧬` mode; no LLM involved).
+  - *States & entanglement*: named, ket, typed or thermal states up to four qubits: purity, entropy, Bloch vector, the density matrix as a picture; across any cut the
+    entanglement entropy, mutual information, negativity, PPT test and, for two qubits, concurrence, entanglement of formation and the Horodecki CHSH maximum; fidelity,
+    trace distance and relative entropy against a second state; the Werner family scanned against its closed forms.
+  - *Channels*: bit/phase flip, depolarizing, phase and amplitude damping (also generalised), Pauli, unitary and custom Kraus operators, and their composition: Choi
+    matrix, Pauli transfer matrix, the image of the Bloch ball, unital?, entanglement breaking?, fidelities. Checks: completely positive and trace preserving, Kraus operators
+    recovered from the Choi matrix, data processing (trace distance and relative entropy never increase), the affine Bloch map.
+  - *Open dynamics*: the Lindblad equation for a driven, damped, dephased qubit in a thermal bath, a damped oscillator, two coupled qubits or any H and jump operators, solved
+    through the Liouvillian: populations, purity, entropy, Bloch trajectory, steady state, relaxation spectrum and times. Checks: trace, Hermiticity and positivity at every
+    time, agreement with a direct integration that does not use the Liouvillian, closed forms (T₁, T₂, thermal population, the Rabi-driven steady state, ⟨n⟩(t)).
+  - A Hermitian matrix in the workbench opens here as a density matrix or a Hamiltonian; the density matrix, Choi matrix and Liouvillian open there.
 - **Quantum mechanics** (`⚛️` mode; no LLM involved; ħ = m = 1 unless you change them). Five tools, each
   of which checks its own result and shows what it checked:
   - *Eigenstates*: the 1D Schrödinger equation for a library of potentials (box, oscillator, finite well,

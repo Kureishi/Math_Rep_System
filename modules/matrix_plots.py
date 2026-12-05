@@ -218,7 +218,7 @@ def transform_3d_figure(m: Any, *, show_eigen: bool = True, show_svd: bool = Tru
     return fig
 
 
-def eigenplane_figure(eigs: Sequence[complex], gershgorin: Sequence[tuple[complex, float]] | None = None, title: str = "Eigenvalues in the complex plane") -> go.Figure:
+def eigenplane_figure(eigs: Sequence[complex] | np.ndarray, gershgorin: Sequence[tuple[complex, float]] | None = None, title: str = "Eigenvalues in the complex plane") -> go.Figure:
     w = np.asarray(eigs, dtype=complex)
     fig = go.Figure()
     reach = float(max(1.0, np.max(np.abs(w)) * 1.15)) if w.size else 1.0

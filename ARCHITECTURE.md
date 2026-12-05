@@ -138,6 +138,9 @@ math-rep-system/
 │   ├── matrix_inputs.py         # the matrix store, bracket-grid / spreadsheet editors, paste, upload, library, parameters
 │   ├── matrix_results.py        # one renderer for every OpResult: equations, checks, pictures, working, keep-as-matrix, exports
 │   ├── matrix_arrays_page.py    # the 3-way array editor (a tab per depth slice), operations and cube / slice pictures
+│   ├── optics.py                # the Optics page: Rays & beams / Polarization / Thin films & crystals / Guide
+│   ├── qinfo.py                 # the Quantum-information page: States & entanglement / Channels / Open dynamics / Guide
+│   ├── operator_input.py        # a matrix field that can type a matrix or take one from the Matrix workbench
 │   ├── a11y.py                  # show_figure: every chart goes through it (Streamlit's light/dark theme,
 │   │                          #   colour-blind-safe colours, wrapped subplot titles, the animation speed /
 │   │                          #   reduce-motion settings, text description for screen readers)
@@ -273,6 +276,14 @@ math-rep-system/
     ├── matrix_plots.py             # the workbench's Plotly figures (palette colours only)
     ├── matrix_links.py             # hand-offs to Tensor calculus, Circuits, Curve fitting, Discover (and the solver -> workbench payload)
     ├── matrix_catalog.py           # imports every operation module, so the registry is complete wherever it is used
+    ├── optics_rays.py              # ABCD matrices from a small text language, composition, independent ray tracing, Gaussian beams (q), resonators
+    ├── optics_polarization.py      # Jones / Stokes / Mueller (conventions stated and tested), Cloude positivity test, Poincare-sphere path
+    ├── optics_films.py             # thin-film transfer matrices (complex index, s/p, any angle), Fresnel / Bragg closed forms, Bloch bands
+    ├── optics_plots.py             # the optics figures (rays, beams, ellipses, Poincare sphere, spectra, bands)
+    ├── qinfo_core.py               # states, entropies, fidelity, partial trace/transpose, entanglement measures and their identities
+    ├── qinfo_channels.py           # channels: Kraus, Choi, Pauli transfer, Bloch-ball image, CPTP and data-processing checks
+    ├── qinfo_lindblad.py           # Lindblad master equation via the Liouvillian, steady states, spectrum, presets with closed-form benchmarks
+    ├── qinfo_plots.py              # Bloch ball (trajectory, channel ellipsoid), populations, observables, Schmidt, entanglement scans
     ├── tensor_calculus.py          # classical (index-based) tensor calculus on a
     │                              #   Riemannian manifold given a metric: Christoffel
     │                              #   symbols, curvature, covariant derivatives, and
@@ -843,6 +854,23 @@ Decisions and operational details that don't belong in the README.
   - *Hand-offs are real or absent.* A button is offered only when the destination has an input that accepts the data (`tensor_coords` / `metric_i_j`, the circuits
     `ck_p_den`, `fit_csv_paste`, the discovery paste), found through the mode registry; a missing mode drops its button. The reverse direction (solver -> workbench)
     is one JSON payload applied before the page's widgets exist.
+- **Optics and Quantum information** (`modules/optics_*.py`, `modules/qinfo_*.py`, `ui/optics.py`, `ui/qinfo.py`). Same principle (no result without evidence), built on the
+  matrix workbench: system matrices, Jones/Mueller matrices, stack matrices, density matrices, Choi matrices and Liouvillians are all matrices, and every one opens in the
+  workbench for eigen-decomposition, SVD or powers; a Hermitian workbench matrix opens in Quantum information as a density matrix or Hamiltonian.
+  - *A check must not be a restatement.* For a thin film R + T + A = 1 is how A is DEFINED, so for a lossless stack the meaningful tests are A = 0, det M = 1 and the same T through
+    the reversed stack; a single interface is compared with the Fresnel formulas (textbook formulas, no matrices), the quarter-wave coating and Bragg mirror with their closed forms.
+    The ABCD determinant is compared with the product of the index ratios the elements declare, and rays are traced by the refraction/lens laws, not by the matrix.
+  - *Conventions are part of the specification.* Polarization signs depend on the time convention and the handedness definition; the page states them and the tests pin them (S3 > 0 is
+    right-circular, a quarter-wave plate with horizontal fast axis makes 45° light left-circular). The thin-film matrix uses −i off-diagonal terms for exp[i(kz − ωt)] with n = n' + iκ: the
+    first version used Macleod's +i (which belongs to n − iκ) and gave NEGATIVE absorption for lossy layers while every lossless test still passed, which is why the absorbing cases are tested.
+  - *Mueller matrices are validated, not trusted.* Cloude's coherency-matrix positivity separates a physical device from any 4 × 4 real matrix. A retarder must act on the Poincare sphere as a
+    rotation by its retardance about (cos 2θ, sin 2θ, 0).
+  - *Dynamics have two independent solvers.* The Liouvillian (column stacking, vec(AXB) = (Bᵀ ⊗ A) vec X) is solved by a matrix exponential and compared with a direct ODE integration that never builds
+    it; closed forms (T₁, T₂, thermal population, the Rabi steady state, ⟨n⟩(t), two uncoupled qubits factorising) are used only where they apply and the page says when one is skipped. A channel
+    is checked through its Choi matrix, and the qubit amplitude-damping channel equals the Lindblad evolution for the matching time.
+  - *Exact where short, bounded where not.* Entanglement measures are tested against closed forms (Bell, GHZ, W, the Werner family: C = (3p − 1)/2, N = (3p − 1)/4, CHSH = 2√2 p). Limits are
+    stated: states up to 4 qubits, dynamics up to dimension 24 (a 576 × 576 Liouvillian), paraxial optics, coherent planar thin films.
+  - *A bug this work found in the matrix workbench:* the paste parser stripped trailing parentheses with `str.strip("[]()")`, so `[[1, sqrt(2)], [3, 4]]` failed; fixed with a regression test.
 - **Statistical mechanics** (`modules/sm_*.py`, `ui/statmech.py`). Same principle: each tool returns a `CheckList`, each check
   pairs the computation with an exact or independently computed result.
   - *Seeds.* `sm_common.resolve_seed` is the one place the project's convention lives: `seed=None` means "draw a fresh
