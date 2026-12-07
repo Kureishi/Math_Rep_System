@@ -18,6 +18,8 @@ WHAT RUNS ON THE GPU (and why only these)
   * The dynamics lab (dynamics.py): N-body accelerations (an N x N pairwise array), and ENSEMBLES of nearby chaotic
     trajectories (Lyapunov spectra, divergence curves, the double-pendulum flip-time map), which are one batched
     Runge-Kutta step over every member. The fixed-step symplectic integrators on a handful of bodies stay on the CPU.
+  * The electromagnetism page (em_statics.py): Coulomb and Biot-Savart field maps are a direct sum over every (field point,
+    source) pair -- pure array arithmetic, exact in the same way on either backend.
   Everything else stays on the CPU on purpose: SymPy (symbolic, single-threaded Python), adaptive ODE/geodesic
   integration (sequential), and the 1-D quantum / PDE grids (a few thousand points: the GPU would be slower than
   the launch overhead alone). LM Studio uses the GPU for the language model by itself (its own GPU-offload setting).
@@ -62,6 +64,7 @@ THRESHOLDS: dict[str, int] = {
     "wave_cells": 512 * 512,          # cells of the ripple-tank grid
     "ensemble_trajectories": 20_000,  # members of a chaotic ensemble integrated at once
     "nbody_particles": 1500,          # bodies in a direct-summation N-body run
+    "field_pairs": 4_000_000,         # (field point, source) pairs in a Coulomb / Biot-Savart field map
 }
 
 
@@ -152,7 +155,8 @@ def describe() -> str:
         return f"{backend.name}: used for every supported computation."
     return (f"{backend.name}: used for large ensembles (≥ {THRESHOLDS['langevin_paths']:,} paths), "
             f"lattices (L ≥ {int(THRESHOLDS['lattice_sites'] ** 0.5)}), matrices (N ≥ {THRESHOLDS['matrix_dim']}), "
-            f"chaotic ensembles (≥ {THRESHOLDS['ensemble_trajectories']:,} trajectories), N-body runs (≥ {THRESHOLDS['nbody_particles']:,} bodies) "
+            f"chaotic ensembles (≥ {THRESHOLDS['ensemble_trajectories']:,} trajectories), N-body runs (≥ {THRESHOLDS['nbody_particles']:,} bodies), "
+            f"field maps (≥ {THRESHOLDS['field_pairs']:,} point-source pairs) "
             f"and wave grids (≥ {int(THRESHOLDS['wave_cells'] ** 0.5)} cells a side).")
 
 

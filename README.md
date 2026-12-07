@@ -414,6 +414,40 @@ Markdown, PDF, Python, or a Jupyter notebook.
     through the Liouvillian: populations, purity, entropy, Bloch trajectory, steady state, relaxation spectrum and times. Checks: trace, Hermiticity and positivity at every
     time, agreement with a direct integration that does not use the Liouvillian, closed forms (T₁, T₂, thermal population, the Rabi-driven steady state, ⟨n⟩(t)).
   - A Hermitian matrix in the workbench opens here as a density matrix or a Hamiltonian; the density matrix, Choi matrix and Liouvillian open there.
+- **Electromagnetism & fields** (`⚡` mode; no LLM involved; SI units). Six tools, each computed live and each ending with the checks that were actually run.
+  - *Coulomb & Biot–Savart*: point charges typed as `q x y z`, or a uniformly charged ring, disk, segment, shell or ball (turned into point charges by Gauss–Legendre rules); a circular
+    loop, a long wire, a Helmholtz pair, a solenoid (a stack of rings), a square loop, a toroidal coil, a polyline you type, or any path x(t), y(t), z(t) (exact derivative, composite
+    Gauss–Legendre). A map of |field| with field lines, a probe point, and every closed form the distribution has (ring and disk on the axis, the finite segment, the shell and ball, the
+    loop everywhere through complete elliptic integrals, the infinite wire, the finite solenoid, the Helmholtz centre). Checks that do not reuse the formula that produced the field:
+    **Gauss's law by numerical flux** through spheres and boxes (refined until the flux stops changing; zero for a surface that encloses nothing), E = −∇V, ∇×E = 0, ∇·E = 0, ∇·B = 0
+    by central differences, zero magnetic flux through a closed sphere, ∇×B = 0 off a closed circuit and **Ampère's law** around circles chosen to clear the wires and, where possible, to link
+    them, with I_enc counted from the *geometry* (signed piercings of the circle's disk). An open path has nowhere for its current to go, so Ampère's law is skipped for it and the page says so.
+  - *Multipoles*: monopole, dipole and the traceless quadrupole tensor, spherical moments q_lm; the truncated series against the exact potential with the rigorous bound k Σ|q| (a/r)^(L+1)/(r − a),
+    the fall-off predicted by the first non-vanishing omitted multipole, origin independence of the lowest moment, two routes (Legendre sum and spherical harmonics) that must agree. A dipole in an
+    external potential (U = −p·E, F = (p·∇)E, τ = p × E against a charge pair whose separation is halved: error ∝ d²) and a current loop against its dipole field (error ∝ (R/r)²).
+  - *Boundary problems*: a 2-D finite-volume Laplace/Poisson solver (per unit length) with edge potentials, electrodes (rectangles, discs, "outside a circle") and dielectrics, checked against a
+    **sine-transform solver** (identical to rounding for the same operator, O(h²) from the continuous spectral solution), an **exact separation-of-variables series**, a contour Gauss law, the energy
+    two ways, charge conservation, the maximum principle and a refinement study with an observed order; the **Green's function** of the grounded rectangle (double sine series) against the grid, its
+    logarithmic singularity and reciprocity; the **method of images** (grounded plane, grounded / isolated / biased sphere, two planes, a wedge π/n, a dielectric half-space), tested through the
+    boundary conditions, the induced charge integrated by quadrature and the force as −dW/dd with W = ½ q V_induced; Laplace's equation on a sphere by Legendre series (the basis proved
+    harmonic symbolically, a mean-value check, second differences in Cartesian coordinates) and spheres in a uniform field; the **capacitance matrix** (symmetric, positive definite, Maxwell sign
+    pattern, W = ½ VᵀCV against the field energy; closed forms for the coax) with charges, energy and floating conductors by the Schur complement.
+  - *Energy & forces*: a 1-D Yee-grid simulation whose energy obeys the **discrete Poynting theorem exactly** between conducting walls (residual 1e-13 per step, with a source and with loss);
+    then physics that is not a property of the scheme: the reflectance and transmittance of an interface from **energy fluxes** (R = ((n₁ − n₂)/(n₁ + n₂))², R + T = 1), the decay in a conducting
+    medium against Im k and the skin depth, the field η₀K/2 of a current sheet. Steady fields integrated over surfaces and volumes: the flux into a resistive wire equals I²R through any coaxial
+    cylinder, a charging capacitor (B from the Ampère–Maxwell law), the power V I carried by a coax. The **Maxwell stress tensor**: the force on the charges inside a sphere equals Coulomb's law
+    for the others, the force between two current loops equals I ∮ dl × B, its eigenvalues are ±ε0E²/2, and −T_zz = u = S/c for a plane wave.
+  - *Radiation*: the exact Liénard–Wiechert fields of an oscillating charge, a circular orbit or a typed path (retarded time by bisection); the **Poynting flux through a large sphere**, averaged
+    over a period, against Larmor's q²a²/(6π ε0 c³) and Liénard's γ⁶[a² − |v×a|²/c²] form, at two radii; the sin²θ pattern, ∮dP/dΩ dΩ, p0²ω⁴/(12π ε0 c³) for a Hertzian dipole; uniform motion must
+    reproduce Heaviside's contracted Coulomb field with no radiation. Charges in E and B by the relativistic **Boris** scheme (|p| conserved exactly, gyroradius γmv/qB, the E × B drift, cyclotron power).
+  - *Maxwell checker*: give E and B (or V and A). ρ and J are derived; div B = 0 and Faraday are tested; **continuity and Poynting's theorem are then independent tests** (consequences, not definitions);
+    each residual is simplified exactly, else evaluated at random points with 40-digit arithmetic, and the verdict says which. Lorenz and Coulomb conditions and gauge invariance; a retarded-potential
+    Hertzian dipole is verified source-free. In cylindrical and spherical coordinates grad, div, curl and the Laplacian by scale factors are compared with the Cartesian operators and with the
+    Christoffel-symbol divergence of the Tensor calculus mode.
+  - *Links*: the quadrupole tensor, the Maxwell stress tensor, the capacitance matrix and a small discrete Laplacian open in the Matrix workbench (the capacitance panel can also take its matrix from the
+    workbench); an interface experiment opens Optics with the same two indices; a coordinate system's metric opens in Tensor calculus. Field maps use the GPU when large (`field_pairs` threshold).
+  - *Limits*: idealised sources (point charges, thin wires, uniform shapes); a quadrature of a singular integrand is not meaningful within a few node spacings of the source; the box solver is 2-D on a square
+    grid with staircase boundaries (curved electrodes converge like h); the FDTD is one-dimensional; the radiating charge follows a prescribed path (no radiation reaction).
 - **Quantum mechanics** (`⚛️` mode; no LLM involved; ħ = m = 1 unless you change them). Five tools, each
   of which checks its own result and shows what it checked:
   - *Eigenstates*: the 1D Schrödinger equation for a library of potentials (box, oscillator, finite well,

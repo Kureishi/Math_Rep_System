@@ -140,6 +140,11 @@ math-rep-system/
 │   ├── matrix_arrays_page.py    # the 3-way array editor (a tab per depth slice), operations and cube / slice pictures
 │   ├── optics.py                # the Optics page: Rays & beams / Polarization / Thin films & crystals / Guide
 │   ├── qinfo.py                 # the Quantum-information page: States & entanglement / Channels / Open dynamics / Guide
+│   ├── em.py                    # the Electromagnetism page: tabs wired to em_static_tabs / em_boundary_tabs / em_dynamic_tabs, guide, templates
+│   ├── em_static_tabs.py        # Coulomb & Biot-Savart, Multipoles
+│   ├── em_boundary_tabs.py      # 2-D box solver, images, spheres, capacitance matrix
+│   ├── em_dynamic_tabs.py       # Energy & forces (FDTD, Fresnel, fluxes, stress tensor), Radiation, Maxwell checker
+│   ├── em_common.py             # num(), cached() (a per-session cache for multi-second checks), persisted() (run buttons that keep their result)
 │   ├── operator_input.py        # a matrix field that can type a matrix or take one from the Matrix workbench
 │   ├── a11y.py                  # show_figure: every chart goes through it (Streamlit's light/dark theme,
 │   │                          #   colour-blind-safe colours, wrapped subplot titles, the animation speed /
@@ -280,6 +285,16 @@ math-rep-system/
     ├── optics_polarization.py      # Jones / Stokes / Mueller (conventions stated and tested), Cloude positivity test, Poincare-sphere path
     ├── optics_films.py             # thin-film transfer matrices (complex index, s/p, any angle), Fresnel / Bragg closed forms, Bloch bands
     ├── optics_plots.py             # the optics figures (rays, beams, ellipses, Poincare sphere, spectra, bands)
+    ├── em_common.py                # SI constants, Gauss-Legendre and sphere quadrature, numerical grad/div/curl, typed-input parsing, engineering format
+    ├── em_statics.py               # Coulomb and Biot-Savart (polyline exact, curve by quadrature), closed forms, Gauss / E = -grad V / div B / Ampere checks
+    ├── em_multipoles.py            # moments, truncated series with a rigorous bound, origin invariance, dipole in a field, magnetic dipole
+    ├── em_boundary.py              # 2-D finite-volume Laplace/Poisson, DST and series cross-checks, Green's function, capacitance matrix and its algebra
+    ├── em_images.py                # method of images, induced charge / force checks, Legendre solutions on a sphere, spheres in a uniform field
+    ├── em_energy.py                # 1-D FDTD with the exact discrete Poynting theorem, Fresnel / skin-depth experiments, steady fluxes, Maxwell stress tensor
+    ├── em_radiation.py             # Lienard-Wiechert fields (retarded time), Larmor / Lienard power vs the Poynting flux, Boris pusher
+    ├── em_maxwell.py               # symbolic Maxwell / potentials checker, curvilinear operators vs Cartesian and vs tensor_calculus
+    ├── em_plots.py                 # the electromagnetism figures (field maps, streamlines, boundary, FDTD, patterns, trajectories)
+    ├── em_links.py                 # hand-offs: Matrix workbench, Optics, Tensor calculus
     ├── qinfo_core.py               # states, entropies, fidelity, partial trace/transpose, entanglement measures and their identities
     ├── qinfo_channels.py           # channels: Kraus, Choi, Pauli transfer, Bloch-ball image, CPTP and data-processing checks
     ├── qinfo_lindblad.py           # Lindblad master equation via the Liouvillian, steady states, spectrum, presets with closed-form benchmarks
@@ -871,6 +886,21 @@ Decisions and operational details that don't belong in the README.
   - *Exact where short, bounded where not.* Entanglement measures are tested against closed forms (Bell, GHZ, W, the Werner family: C = (3p − 1)/2, N = (3p − 1)/4, CHSH = 2√2 p). Limits are
     stated: states up to 4 qubits, dynamics up to dimension 24 (a 576 × 576 Liouvillian), paraxial optics, coherent planar thin films.
   - *A bug this work found in the matrix workbench:* the paste parser stripped trailing parentheses with `str.strip("[]()")`, so `[[1, sqrt(2)], [3, 4]]` failed; fixed with a regression test.
+- **Electromagnetism and fields** (`modules/em_*.py`, `ui/em*.py`). The same principle as the optics and quantum-information modes (no result without evidence), applied to a field theory,
+  where the evidence is mostly an *identity the construction did not use*.
+  - *Gauss, Ampère and the field equations are tested on the numbers.* The flux of E through a closed surface is integrated by quadrature and refined until it stops changing (a charge too close
+    to the surface is reported as "not converged" rather than passed); ∇·B, ∇×B and ∇×E come from central differences of the summed field; Ampère's law uses a circle chosen to clear the wires and an
+    enclosed current counted from the wires' geometry, never from the field. An open current path cannot satisfy ∇×B = μ0 J, so those checks are skipped for it and the skip is visible.
+  - *Two representations check each other.* A polyline uses the exact straight-segment field; a curve uses Gauss–Legendre on r(t); a loop has an elliptic-integral closed form valid off the axis. The 2-D
+    solver is compared with a sine transform of the same operator (rounding agreement) and with the continuous spectral solution (O(h²)), and for Laplace with an exact series.
+  - *Discrete conservation laws, derived and then verified.* The leapfrog FDTD conserves U = Σ[εE_nE_(n+1)/2 + μH²/2] up to the work of the source and the heat, exactly (summation by parts, derived in the
+    module docstring). The first version of the energy used E_n² + H_(n−1/2)H_(n+1/2) at integer steps with the loss term in the wrong time-level, and the identity failed at 1e-2; the derivation fixed it and the test
+    now asserts 1e-10. Open boundaries do not have the identity, so for them the page says so and relies on the Fresnel / skin-depth / current-sheet experiments instead.
+  - *The far field is measured, not assumed.* The radiated power is computed from the exact Liénard–Wiechert Poynting flux (retarded time by bisection; the first version of the transmittance used the wrong power of the
+    impedance, n₁/n₂ instead of n₂/n₁, and was caught by R + T ≠ 1). Larmor / Liénard are the comparison, at two radii.
+  - *Symbolic zero tests need a scale.* A residual that is "zero to 40 digits" must be compared with the size of the pieces it cancels, not with itself: the first version divided by the size of the result, which for a
+    source-free dipole is rounding noise, and reported a failure. Each residual carries its natural scale (the individual derivatives).
+  - *Limits are stated*: 2-D box solver with staircase boundaries, a 1-D FDTD, prescribed-path radiation, idealised sources.
 - **Statistical mechanics** (`modules/sm_*.py`, `ui/statmech.py`). Same principle: each tool returns a `CheckList`, each check
   pairs the computation with an exact or independently computed result.
   - *Seeds.* `sm_common.resolve_seed` is the one place the project's convention lives: `seed=None` means "draw a fresh
