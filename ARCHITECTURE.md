@@ -144,6 +144,8 @@ math-rep-system/
 │   ├── em_static_tabs.py        # Coulomb & Biot-Savart, Multipoles
 │   ├── em_boundary_tabs.py      # 2-D box solver, images, spheres, capacitance matrix
 │   ├── em_dynamic_tabs.py       # Energy & forces (FDTD, Fresnel, fluxes, stress tensor), Radiation, Maxwell checker
+│   ├── band.py                  # the Band-structure page: Bands & DOS / Topology / Kronig–Penney / Guide
+│   ├── mech.py                  # the Analytical-mechanics page: Lagrangian ⇄ Hamiltonian / Poisson & canonical / Normal modes / Rigid bodies / Constraints / Guide
 │   ├── em_common.py             # num(), cached() (a per-session cache for multi-second checks), persisted() (run buttons that keep their result)
 │   ├── operator_input.py        # a matrix field that can type a matrix or take one from the Matrix workbench
 │   ├── a11y.py                  # show_figure: every chart goes through it (Streamlit's light/dark theme,
@@ -295,6 +297,16 @@ math-rep-system/
     ├── em_maxwell.py               # symbolic Maxwell / potentials checker, curvilinear operators vs Cartesian and vs tensor_calculus
     ├── em_plots.py                 # the electromagnetism figures (field maps, streamlines, boundary, FDTD, patterns, trajectories)
     ├── em_links.py                 # hand-offs: Matrix workbench, Optics, Tensor calculus
+    ├── band_tb.py                  # tight-binding models, Bloch H(k) in the periodic gauge, bands, gaps, DOS, ring/torus/ribbon real-space assemblies, symmetries
+    ├── band_topology.py            # Zak phase, winding, Chern number (FHS and solid-angle routes), phase-diagram scans, edge-state counts (bulk-boundary correspondence)
+    ├── band_kp.py                  # Kronig-Penney: closed form, transfer matrix, plane waves, oscillation theorem, limits
+    ├── band_plots.py, band_links.py  # figures; symbolic H(k) -> Matrix workbench eig_sweep
+    ├── mech_common.py              # trajectories (Euler-Lagrange and Hamilton), charges along a path, the principle of stationary action
+    ├── mech_poisson.py             # Poisson algebra, angular-momentum algebra, canonical transformations, Routh reduction
+    ├── mech_rigid.py               # inertia tensors, Euler's equations with orientation, axis stability, the heavy top
+    ├── mech_modes.py               # normal modes from (M, K), from a Lagrangian, the chain; nonlinear frequency check
+    ├── mech_constraints.py         # Lagrange multipliers for one holonomic constraint, with independent reductions
+    ├── mech_plots.py, mech_links.py  # figures; inertia tensor and M^-1 K -> Matrix workbench
     ├── qinfo_core.py               # states, entropies, fidelity, partial trace/transpose, entanglement measures and their identities
     ├── qinfo_channels.py           # channels: Kraus, Choi, Pauli transfer, Bloch-ball image, CPTP and data-processing checks
     ├── qinfo_lindblad.py           # Lindblad master equation via the Liouvillian, steady states, spectrum, presets with closed-form benchmarks
@@ -886,6 +898,26 @@ Decisions and operational details that don't belong in the README.
   - *Exact where short, bounded where not.* Entanglement measures are tested against closed forms (Bell, GHZ, W, the Werner family: C = (3p − 1)/2, N = (3p − 1)/4, CHSH = 2√2 p). Limits are
     stated: states up to 4 qubits, dynamics up to dimension 24 (a 576 × 576 Liouvillian), paraxial optics, coherent planar thin films.
   - *A bug this work found in the matrix workbench:* the paste parser stripped trailing parentheses with `str.strip("[]()")`, so `[[1, sqrt(2)], [3, 4]]` failed; fixed with a regression test.
+- **Band structure and topology** (`modules/band_*.py`, `ui/band.py`). The tests that exist are the ones that can fail.
+  - *An invariant that is an integer by construction is not evidence of anything.* The Fukui–Hatsugai–Suzuki sum of principal-branch plaquette fluxes is exactly an integer multiple of 2π whenever no flux reaches π, so "C is an
+    integer" would pass for a wrong Hamiltonian; the page says so and tests what can disagree: an eigenvector-free solid-angle route, refinement of the grid, the closed-form phase boundaries (where the gap must actually close) and the
+    edge-state count of a real-space ribbon.
+  - *The model is tested against an independent assembly.* Bloch H(k) is built from the bond list by phases; the real-space ring or torus is built from the same list by index arithmetic. Their spectra agree to 1e-12 only if the
+    phase convention is right (a k shifted by 3 % of a zone fails the same comparison, tested).
+  - *Symmetry names must mean what they say.* The first version reported "chiral symmetry" when the spectrum was symmetric about zero; the Rice–Mele chain has that spectrum without a chiral symmetry. Chiral symmetry is now an operator test
+    (a sublattice matrix anticommuting with H(k)); the symmetric spectrum is reported separately.
+  - *Edge-state counts need the Fermi level off the exact middle.* The two edges of a Qi–Wu–Zhang ribbon cross zero energy at the same k, so a sorted-eigenvalue counter sees no change; the level is placed 12 % of the gap above the middle, the ribbon is
+    widened to several decay lengths, and below 1.5 % of the bandwidth the test is skipped, visibly.
+  - *Kronig–Penney has three independent routes* and an index-free comparison: plane-wave energies are matched to the nearest root of f(E) = cos ka (a band-index comparison breaks when gaps close or bands merge); an attractive delta comb has a band below
+    zero, so the search starts at −½(1.3λ)².
+- **Analytical mechanics** (`modules/mech_*.py`, `ui/mech.py`). Built on `cc_hamiltonian` rather than beside it: the new code takes a MechanicalSystem and adds checks that need the numerical path.
+  - *A conserved quantity is tested on the path that was integrated,* never only symbolically (`evaluate_along`); the same initial state is integrated from Euler–Lagrange and from Hamilton's equations.
+  - *The principle of stationary action is measured.* The first variation of S is a central difference with an O(ε²) error, so it is Richardson-extrapolated; the comparison path is the true path plus a finite bump, NOT the straight line between the end points
+    (the first version used the straight line, and for a free particle the straight line IS the solution, so the "not a solution" check failed correctly and exposed the weak control). The second variation changes sign after a conjugate point; a test asserts that.
+  - *Space-frame conservation uses the orientation.* Euler's equations alone conserve |L| and T in the body frame, which does not prove angular momentum is conserved in space; the orientation is integrated with the angular velocity and R I ω must be a constant vector.
+  - *Exact degeneracies hide from sorted counters,* so the one place a sorted comparison is used (edge states) is documented, and the rigid-body stability uses a measured growth rate against the linear theory instead.
+  - *A canonical transformation is judged twice* — symbolic brackets and the numeric symplectic Jacobian — and the page reports whether they agree; the dynamics check compares through the single-valued inverse map, because angles wrap.
+  - *Limits are stated:* autonomous trajectories, 4 symbolic degrees of freedom, one constraint at a time.
 - **Electromagnetism and fields** (`modules/em_*.py`, `ui/em*.py`). The same principle as the optics and quantum-information modes (no result without evidence), applied to a field theory,
   where the evidence is mostly an *identity the construction did not use*.
   - *Gauss, Ampère and the field equations are tested on the numbers.* The flux of E through a closed surface is integrated by quadrature and refined until it stops changing (a charge too close

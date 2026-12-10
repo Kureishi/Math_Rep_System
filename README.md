@@ -448,6 +448,40 @@ Markdown, PDF, Python, or a Jupyter notebook.
     workbench); an interface experiment opens Optics with the same two indices; a coordinate system's metric opens in Tensor calculus. Field maps use the GPU when large (`field_pairs` threshold).
   - *Limits*: idealised sources (point charges, thin wires, uniform shapes); a quadrature of a singular integrand is not meaningful within a few node spacings of the source; the box solver is 2-D on a square
     grid with staircase boundaries (curved electrodes converge like h); the FDTD is one-dimensional; the radiating charge follows a prescribed path (no radiation reaction).
+- **Band structure & topology** (`🌐` mode; no LLM involved; ħ = 1, hopping amplitudes in the unit you choose). Three tools, each ending with the checks that were actually run.
+  - *Bands & DOS*: a tight-binding model is a lattice, orbitals with on-site energies and a list of bonds `i j R t` (each bond once; the conjugate is added): presets for the monatomic chain, SSH, Rice–Mele, square lattice
+    (nearest and next-nearest), graphene (with a staggered mass), the Haldane model and the Qi–Wu–Zhang model, or a custom model typed as text. Bands along a high-symmetry path, direct and indirect gaps and where they occur,
+    effective masses (finite differences, against ħ²/(2ta²) for the chain), symmetries seen in H(k) (time reversal, **chiral symmetry as an operator test**, which is not the same as a symmetric spectrum: the Rice–Mele chain has the
+    latter without the former), the density of states (Gaussian-smoothed histogram, against 1/(π√(4t²−E²)) for the chain and K(√(1−(E/4t)²))/(2π²t) for the square lattice, and the sum rule ∫g = number of bands).
+    The model itself is checked against a **real-space ring or torus assembled independently from the same bonds**, whose eigenvalues must be exactly the Bloch eigenvalues at the allowed k, against a Gershgorin bound, the trace
+    and Parseval identities, and gauge equivalence (periodic against position gauge). H(k) opens in the Matrix workbench's eigenvalue sweep (`eig_sweep`).
+  - *Topology*: the **Zak phase** (gauge-invariant Wilson loop), the winding number of H₀₁(k) (γ = πν), the Berry curvature and the **Chern number** by the Fukui–Hatsugai–Suzuki lattice method — an integer by construction once every plaquette
+    flux is below π, so the page does not offer that as a test; the tests are agreement with an eigenvector-free solid-angle formula for the two-band models, stability on a grid twice as fine, the phase diagram (C changes only where the gap
+    closes, and the known critical values m = 0, ±2 for Qi–Wu–Zhang and |M| = 3√3 t₂|sin φ| for Haldane), and the **bulk–boundary correspondence**: an open SSH chain has 2|ν| localised states in the gap; a ribbon of a Chern insulator has |C|
+    net edge branches crossing the gap on one edge and the opposite on the other (counted from the real-space ribbon spectrum, which uses none of the Berry machinery). Where the gap is under 1.5 % of the bandwidth the edge count is skipped and
+    the page says so; a gapless model (graphene) gets "no Chern number", not a number.
+  - *Kronig–Penney*: square barriers, a delta comb (attractive or repulsive) or any V(x), by the closed form cos ka = f(E), by a **transfer matrix** (vectorised piecewise-constant propagation, an ODE integration for the checks) and by **plane waves**;
+    they must agree; the band edges must obey the oscillation theorem; and the limits are tested: free electrons, the 2|V_G| gap of nearly free electrons, and the lowest band of widely spaced wells sitting at the bound-state energy of ONE
+    finite well (from the project's 1-D quantum module).
+  - *Limits*: spinless single-particle models; the Berry quantities use the periodic gauge (the Zak phase depends on the choice of unit cell, as it must); 1-D and 2-D lattices only.
+- **Analytical mechanics** (`⚙️` mode; no LLM involved). The Lagrangian → Euler–Lagrange → Hamiltonian machinery and the automatic Noether search already live in the numerics-and-verification lab (`cc_hamiltonian`); this mode builds on them
+  and adds what was missing. Five tools, each ending with its checks.
+  - *Lagrangian ⇄ Hamiltonian*: a preset or a typed Lagrangian; the Euler–Lagrange accelerations and H are displayed; every **Noether charge** (cyclic coordinates, energy, the linear-symmetry search) is **evaluated along the numerical trajectory**
+    and plotted as a relative change on a log axis; the same path is integrated from Euler–Lagrange and from Hamilton's equations and compared; the **principle of stationary action** is tested directly (S[q + εη] on the true path and on a
+    bumped path with the same end points; Richardson-extrapolated first variation, ε² scaling, and the sign of the second variation, which turns negative after a conjugate point — the harmonic oscillator at T > π shows it); **Routh reduction**
+    eliminates a cyclic coordinate and the reduced (effective-potential) dynamics is compared with the full one.
+  - *Poisson & canonical*: fundamental brackets, antisymmetry, Leibniz, the Jacobi identity, df/dt = {f, H}; the angular-momentum algebra {L_i, L_j} = ε_ijk L_k, Poisson's theorem and the Laplace–Runge–Lenz vector (a hidden symmetry); canonical
+    transformations tested symbolically *and* by the numeric symplectic Jacobian (the two verdicts must agree), and, with the inverse and H typed, the transformed trajectory of H compared with the trajectory of K(Q, P) (action–angle variables give K = ωP);
+    non-canonical examples are rejected and shown.
+  - *Normal modes*: from a Lagrangian (equilibrium found by a root search, M and K from its Hessians; velocity-linear terms refused), from typed or Matrix-workbench matrices, or the chain of N masses; M-orthonormal modes, K v = ω² M v residuals,
+    the analytic modal solution against an integration of the linear equations, the chain against 2√(k/m) sin(jπ/(2(N+1))), and for a Lagrangian the frequency measured in the **nonlinear** simulation at small amplitude. An unstable equilibrium is
+    reported with its growth rates. M⁻¹K opens in the workbench.
+  - *Rigid bodies*: inertia tensors from point masses or seven solid shapes (closed form against an independent quadrature; parallel-axis theorem; rotation invariance; principal axes; the tensor opens in the workbench, or comes from it); **Euler's equations
+    integrated together with the orientation**, so that the angular momentum in the SPACE frame is checked to be a constant vector; the linear stability of rotation about each principal axis (growth about the intermediate axis measured against
+    Ω√((I_b − I_a)(I_a − I_c)/(I_b I_c))); the heavy symmetric top through the Lagrangian machinery (cyclic φ and ψ found automatically; steady precession from the quadratic M g l = φ'(I₃ω₃ − I₁φ' cos θ), slow and fast roots).
+  - *Constraints*: a Cartesian Lagrangian with one holonomic constraint and its multiplier; the constraint is kept, the force does no work, and independent reductions agree (pendulum tension against m(lθ̇² + g cos θ), bead on a parabola against the
+    one-coordinate Lagrangian, spherical pendulum L_z). An initial state that violates the constraint is reported, not silently projected.
+  - *Limits*: autonomous systems; at most 4 symbolic degrees of freedom; one constraint at a time; the Poisson tools are symbolic with a 40-digit numeric fallback that says so.
 - **Quantum mechanics** (`⚛️` mode; no LLM involved; ħ = m = 1 unless you change them). Five tools, each
   of which checks its own result and shows what it checked:
   - *Eigenstates*: the 1D Schrödinger equation for a library of potentials (box, oscillator, finite well,
