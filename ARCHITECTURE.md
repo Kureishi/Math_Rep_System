@@ -145,6 +145,8 @@ math-rep-system/
 │   ├── em_boundary_tabs.py      # 2-D box solver, images, spheres, capacitance matrix
 │   ├── em_dynamic_tabs.py       # Energy & forces (FDTD, Fresnel, fluxes, stress tensor), Radiation, Maxwell checker
 │   ├── band.py                  # the Band-structure page: Bands & DOS / Topology / Kronig–Penney / Guide
+│   ├── special_relativity.py    # the Special relativity & scattering page: Lorentz / Particle kinematics / Scattering / Guide (ui/relativity.py is the GENERAL relativity page)
+│   ├── thermo.py                # the Thermodynamics page: Potentials & Maxwell relations / Equations of state / Heat engines / Entropy production / Guide
 │   ├── mech.py                  # the Analytical-mechanics page: Lagrangian ⇄ Hamiltonian / Poisson & canonical / Normal modes / Rigid bodies / Constraints / Guide
 │   ├── em_common.py             # num(), cached() (a per-session cache for multi-second checks), persisted() (run buttons that keep their result)
 │   ├── operator_input.py        # a matrix field that can type a matrix or take one from the Matrix workbench
@@ -301,6 +303,14 @@ math-rep-system/
     ├── band_topology.py            # Zak phase, winding, Chern number (FHS and solid-angle routes), phase-diagram scans, edge-state counts (bulk-boundary correspondence)
     ├── band_kp.py                  # Kronig-Penney: closed form, transfer matrix, plane waves, oscillation theorem, limits
     ├── band_plots.py, band_links.py  # figures; symbolic H(k) -> Matrix workbench eig_sweep
+    ├── rel_lorentz.py              # boosts as matrices, composition and the Thomas-Wigner rotation, standard effects, proper time, hyperbolic motion, Rindler flatness
+    ├── rel_kinematics.py           # Kallen function, thresholds, 2->2 events built by boosting, lab angles, two-body decay, Compton
+    ├── rel_scatter.py              # classical deflection and cross sections, variable-phase partial waves, Born approximation, relativistic cross sections
+    ├── rel_plots.py, rel_links.py  # figures; the boost matrix -> Matrix workbench
+    ├── thermo_potentials.py        # free energy -> S, P, mu, U, H, G, Cv, kappa, alpha, Cp; Maxwell relations by Jacobians; identities and stability
+    ├── thermo_eos.py               # van der Waals / Redlich-Kwong / Dieterici: critical point, coexistence two ways, Clausius-Clapeyron, corresponding states
+    ├── thermo_cycles.py            # Carnot/Otto/Diesel/Brayton/Stirling built leg by leg; two-reservoir second law; Joule, conduction, mixing, Curzon-Ahlborn
+    ├── thermo_plots.py, thermo_links.py  # figures; the partition-function bridge, the Hessian of F -> Matrix workbench, Statistical mechanics
     ├── mech_common.py              # trajectories (Euler-Lagrange and Hamilton), charges along a path, the principle of stationary action
     ├── mech_poisson.py             # Poisson algebra, angular-momentum algebra, canonical transformations, Routh reduction
     ├── mech_rigid.py               # inertia tensors, Euler's equations with orientation, axis stability, the heavy top
@@ -910,6 +920,8 @@ Decisions and operational details that don't belong in the README.
     widened to several decay lengths, and below 1.5 % of the bandwidth the test is skipped, visibly.
   - *Kronig–Penney has three independent routes* and an index-free comparison: plane-wave energies are matched to the nearest root of f(E) = cos ka (a band-index comparison breaks when gaps close or bands merge); an attractive delta comb has a band below
     zero, so the search starts at −½(1.3λ)².
+- **Special relativity and scattering** (`modules/rel_*.py`, `ui/special_relativity.py`). Events are built (CM frame, then boosted) and the four-vectors examined, so a wrong boost shows up as broken conservation; the Thomas-Wigner angle is taken from a polar decomposition of the product and compared with its closed form; the partial-wave sum, the integral of |f|^2 and the optical theorem are three routes to one cross section.
+- **Thermodynamics** (`modules/thermo_*.py`, `ui/thermo.py`). Cycle quantities come from quadrature along each path and are then compared with the laws (an adiabat's computed heat must vanish; the loop's area must equal the work; the integral of dQ/T must close); the Gibbs paradox is tested through the 1/N! in the Sackur-Tetrode entropy derived from the free energy, not from a formula typed in.
 - **Analytical mechanics** (`modules/mech_*.py`, `ui/mech.py`). Built on `cc_hamiltonian` rather than beside it: the new code takes a MechanicalSystem and adds checks that need the numerical path.
   - *A conserved quantity is tested on the path that was integrated,* never only symbolically (`evaluate_along`); the same initial state is integrated from Euler–Lagrange and from Hamilton's equations.
   - *The principle of stationary action is measured.* The first variation of S is a central difference with an O(ε²) error, so it is Richardson-extrapolated; the comparison path is the true path plus a finite bump, NOT the straight line between the end points

@@ -482,6 +482,21 @@ Markdown, PDF, Python, or a Jupyter notebook.
   - *Constraints*: a Cartesian Lagrangian with one holonomic constraint and its multiplier; the constraint is kept, the force does no work, and independent reductions agree (pendulum tension against m(lθ̇² + g cos θ), bead on a parabola against the
     one-coordinate Lagrangian, spherical pendulum L_z). An initial state that violates the constraint is reported, not silently projected.
   - *Limits*: autonomous systems; at most 4 symbolic degrees of freedom; one constraint at a time; the Poisson tools are symbolic with a 40-digit numeric fallback that says so.
+- **Special relativity & scattering kinematics** (`🚀` mode; no LLM involved; c = 1, masses and momenta in one unit such as GeV, ħ = m = 1 in the quantum parts). Three tools, each ending with the checks that were run:
+  - *Lorentz transformations*: the boost as a 4 × 4 matrix (ΛᵀηΛ = η, det = 1, Λ(β)⁻¹ = Λ(−β), eigenvalues e^{±η}, 1, 1); collinear boosts add rapidities, non-collinear ones multiply to a boost **and a rotation** (the Thomas–Wigner angle,
+    extracted by polar decomposition and compared with its closed form); time dilation, length contraction, simultaneity, Doppler shift and aberration read off the matrix; the twin paradox and hyperbolic motion; the Rindler metric analysed with the
+    Tensor-calculus module (flat, yet with a non-zero connection). The boost opens in the Matrix workbench.
+  - *Particle kinematics*: 2 → 2 events are **built** (set up in the CM frame, boosted to the lab) and then tested: four-momentum conservation, mass shells, s + t + u = Σm², p* from the Källén function, the lab angle against its closed form,
+    thresholds (p p → p p p p̄ needs E = 7 m_p), two-body decays (flat lab-energy spectrum by Monte Carlo), Compton scattering.
+  - *Scattering*: classical orbits integrated to Θ(b) and dσ/dΩ against Rutherford and the hard sphere; partial waves from the variable-phase equation against the hard-sphere and square-well formulas, σ three ways (sum, ∫|f|², optical theorem),
+    Levinson's theorem; the Born approximation against closed forms, its Coulomb limit and the exact result at high energy; relativistic cross sections (dσ/dΩ* against dσ/dt; e⁺e⁻ → μ⁺μ⁻ = 4πα²/3s = 86.8 nb/(s/GeV²)).
+- **Thermodynamics** (`🌡️` mode; no LLM involved; k_B = 1). Four tools:
+  - *Potentials & Maxwell relations*: any free energy F(T, V, N) (ideal gas with Sackur–Tetrode entropy, van der Waals, photon gas, a typed expression, or −T ln Z from a partition function). S, P, μ, U, H, G, C_V, κ_T, α, C_P by differentiation; the four Maxwell
+    relations as symbolic identities (Jacobians in (T, V)); C_P − C_V two ways; (∂U/∂V)_T = T(∂P/∂T)_V − P; Euler and Gibbs–Duhem; the first law around a closed loop; stability. The partition-function bridge reproduces the ideal gas; the Hessian of F opens in the Matrix workbench.
+  - *Equations of state*: van der Waals, Redlich–Kwong, Dieterici: critical point, Maxwell construction **two ways** (equal area and equal chemical potential), Clausius–Clapeyron with the latent heat from a Maxwell relation, corresponding states, the exponent β = 1/2.
+  - *Heat engines*: Carnot, Otto, Diesel, Brayton and Stirling built leg by leg (work, heat and entropy by quadrature along each path), checked against the laws: adiabats exchange no heat, ΣQ = ΣW, W is the enclosed P–V area, ∮δQ/T = 0, η against its closed form and Carnot's bound;
+    with two reservoirs, ΔS_universe ≥ 0 and lost work = T_C ΔS.
+  - *Entropy production*: free expansion, heat conduction (Fourier's law integrated; σ = K(T₁ − T₂)²/T₁T₂), mixing and the Gibbs paradox (from the Sackur–Tetrode entropy), the endoreversible engine (efficiency at maximum power = 1 − √(T_c/T_h)).
 - **Quantum mechanics** (`⚛️` mode; no LLM involved; ħ = m = 1 unless you change them). Five tools, each
   of which checks its own result and shows what it checked:
   - *Eigenstates*: the 1D Schrödinger equation for a library of potentials (box, oscillator, finite well,
