@@ -146,6 +146,7 @@ math-rep-system/
 │   ├── em_dynamic_tabs.py       # Energy & forces (FDTD, Fresnel, fluxes, stress tensor), Radiation, Maxwell checker
 │   ├── band.py                  # the Band-structure page: Bands & DOS / Topology / Kronig–Penney / Guide
 │   ├── special_relativity.py    # the Special relativity & scattering page: Lorentz / Particle kinematics / Scattering / Guide (ui/relativity.py is the GENERAL relativity page)
+│   ├── fluids.py                # the Fluids page: Viscous flows / Boundary layers / Potential flow / Waves & solitons / Dimensional analysis / Guide
 │   ├── thermo.py                # the Thermodynamics page: Potentials & Maxwell relations / Equations of state / Heat engines / Entropy production / Guide
 │   ├── mech.py                  # the Analytical-mechanics page: Lagrangian ⇄ Hamiltonian / Poisson & canonical / Normal modes / Rigid bodies / Constraints / Guide
 │   ├── em_common.py             # num(), cached() (a per-session cache for multi-second checks), persisted() (run buttons that keep their result)
@@ -311,6 +312,12 @@ math-rep-system/
     ├── thermo_eos.py               # van der Waals / Redlich-Kwong / Dieterici: critical point, coexistence two ways, Clausius-Clapeyron, corresponding states
     ├── thermo_cycles.py            # Carnot/Otto/Diesel/Brayton/Stirling built leg by leg; two-reservoir second law; Joule, conduction, mixing, Curzon-Ahlborn
     ├── thermo_plots.py, thermo_links.py  # figures; the partition-function bridge, the Hessian of F -> Matrix workbench, Statistical mechanics
+    ├── fl_flows.py                 # exact viscous flows (plane, pipe, Taylor-Couette, Stokes I/II) checked against Navier-Stokes and a second numerical solve
+    ├── fl_boundary.py              # Falkner-Skan by collocation: Blasius, Hiemenz, separation (beta as an unknown), momentum integral
+    ├── fl_potential.py             # complex-potential flows in real form, the cylinder with circulation (d'Alembert, Kutta-Joukowski, Blasius theorem)
+    ├── fl_waves.py                 # KdV pseudo-spectral solver, soliton collisions and breakup, water-wave soliton, hydraulic jump, dam break vs Stoker
+    ├── fl_dimless.py               # Buckingham pi groups from the dimension-matrix null space; scaling laws tested on the exact solutions
+    ├── fl_plots.py, fl_links.py    # figures; velocity gradient and dimension matrix -> Matrix workbench
     ├── mech_common.py              # trajectories (Euler-Lagrange and Hamilton), charges along a path, the principle of stationary action
     ├── mech_poisson.py             # Poisson algebra, angular-momentum algebra, canonical transformations, Routh reduction
     ├── mech_rigid.py               # inertia tensors, Euler's equations with orientation, axis stability, the heavy top
@@ -922,6 +929,7 @@ Decisions and operational details that don't belong in the README.
     zero, so the search starts at −½(1.3λ)².
 - **Special relativity and scattering** (`modules/rel_*.py`, `ui/special_relativity.py`). Events are built (CM frame, then boosted) and the four-vectors examined, so a wrong boost shows up as broken conservation; the Thomas-Wigner angle is taken from a polar decomposition of the product and compared with its closed form; the partial-wave sum, the integral of |f|^2 and the optical theorem are three routes to one cross section.
 - **Thermodynamics** (`modules/thermo_*.py`, `ui/thermo.py`). Cycle quantities come from quadrature along each path and are then compared with the laws (an adiabat's computed heat must vanish; the loop's area must equal the work; the integral of dQ/T must close); the Gibbs paradox is tested through the 1/N! in the Sackur-Tetrode entropy derived from the free energy, not from a formula typed in.
+- **Fluids** (`modules/fl_*.py`, `ui/fluids.py`). Every exact flow is tested twice, by substitution into the equations and by an independent numerical solve; the cylinder's lift and drag come from integrating the surface pressure (not from a formula) and are then compared with Blasius's contour-integral theorem; the KdV phase shift is compared with the closed form on a real collision; the Hartree separation value is found with beta as an unknown of the boundary-value problem because the attached branch cannot be continued through it.
 - **Analytical mechanics** (`modules/mech_*.py`, `ui/mech.py`). Built on `cc_hamiltonian` rather than beside it: the new code takes a MechanicalSystem and adds checks that need the numerical path.
   - *A conserved quantity is tested on the path that was integrated,* never only symbolically (`evaluate_along`); the same initial state is integrated from Euler–Lagrange and from Hamilton's equations.
   - *The principle of stationary action is measured.* The first variation of S is a central difference with an O(ε²) error, so it is Richardson-extrapolated; the comparison path is the true path plus a finite bump, NOT the straight line between the end points

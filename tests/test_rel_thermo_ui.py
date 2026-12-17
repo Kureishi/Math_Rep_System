@@ -93,3 +93,29 @@ def test_thermodynamics_page_every_tab_and_input_error():
     assert not at.exception and errors(at)
     at.selectbox(key="th_eos_kind").set_value("Dieterici").run()
     assert not at.exception
+
+
+def test_fluids_page_every_tab_and_input_error():
+    at = open_mode("💧 Fluids")
+    assert not errors(at) and any("checks passed" in m.value for m in at.success)
+    for which in ("Pipe (Hagen–Poiseuille)", "Taylor–Couette", "Stokes' first problem (started plate)", "Stokes' second problem (oscillating plate)"):
+        at.selectbox(key="fl_v_which").set_value(which).run()
+        assert not at.exception and not errors(at), which
+    at.slider(key="fl_b_beta").set_value(1.0).run()
+    assert not at.exception and not errors(at)
+    for which in ("Build your own (superposition)", "Source in a stream (Rankine half-body)"):
+        at.radio(key="fl_p_which").set_value(which).run()
+        assert not at.exception and not errors(at), which
+    for which in ("KdV: one soliton", "Water-wave soliton", "Hydraulic jump", "Dam break"):
+        at.radio(key="fl_w_which").set_value(which).run()
+        assert not at.exception and not errors(at), which
+    at.selectbox(key="fl_d_pick").set_value("Your own").run()
+    at.text_area(key="fl_d_text").set_value("a: furlong\nb: m").run()
+    assert not at.exception and errors(at)
+
+
+def test_fluids_mode_is_registered_and_routed():
+    pages = {s.label: (s.module, s.function) for s in REGISTRY.specs}
+    assert pages["💧 Fluids"] == ("ui.fluids", "render_fluids_tab") and "💧 Fluids" in MODE_LABELS
+    for q in ("laminar boundary layer thickness", "flow past a cylinder with circulation", "kdv soliton collision", "hydraulic jump and dam break"):
+        assert rt.route(q).mode == "💧 Fluids", q

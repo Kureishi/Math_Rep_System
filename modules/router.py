@@ -37,10 +37,11 @@ RECALL = "🔎 Have I solved this?"
 CHEMISTRY = "🧪 Chemistry"
 SPECIAL_RELATIVITY = "🚀 Special relativity & scattering"
 THERMO = "🌡️ Thermodynamics"
+FLUIDS = "💧 Fluids"
 
 # Words naming a mode outright (heavier than an incidental keyword).
 _MODE_WORDS: dict[str, list[str]] = {
-    QUANTUM: ["quantum"], RELATIVITY: ["general relativity", "spacetime"], SPECIAL_RELATIVITY: ["special relativity", "lorentz", "relativistic"], STATMECH: ["statistical mechanics", "partition function"], THERMO: ["thermodynamics", "heat engine"],
+    QUANTUM: ["quantum"], RELATIVITY: ["general relativity", "spacetime"], SPECIAL_RELATIVITY: ["special relativity", "lorentz", "relativistic"], STATMECH: ["statistical mechanics", "partition function"], THERMO: ["thermodynamics", "heat engine"], FLUIDS: ["fluid dynamics", "navier-stokes", "boundary layer", "soliton"],
     GEOMETRY: ["geometry", "triangle"], DISCOVER: ["sindy", "equation discovery"], "🌡️ PDE solver": ["pde"],
     "🧮 Tensor calculus": ["tensor"], "🧰 Numerics & verification lab": ["numerics"],
 }
