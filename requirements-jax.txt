@@ -1,0 +1,10 @@
+# OPTIONAL: JAX for jitted model evaluation and automatic differentiation in the research tools (see modules/rs_backend.py).
+# Everything works without it -- the same numbers come from NumPy and SymPy, only more slowly for very large sample sizes.
+#
+#     pip install "jax[cpu]"            # any platform with a CPU wheel (Linux, macOS, Windows)
+#     pip install "jax[cuda12]"         # NVIDIA GPU on Linux, CUDA 12.x (see jax.readthedocs.io for other platforms)
+#
+# Not pinned here because the right wheel depends on your platform, and it is deliberately not part of requirements.txt or of CI.
+# Check it with:   python -c "from modules import rs_backend; print(rs_backend.describe())"
+# MRS_JAX=off disables it; MRS_JAX=on turns a missing install into a message on the page.
+jax[cpu]

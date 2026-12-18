@@ -146,6 +146,7 @@ math-rep-system/
 │   ├── em_dynamic_tabs.py       # Energy & forces (FDTD, Fresnel, fluxes, stress tensor), Radiation, Maxwell checker
 │   ├── band.py                  # the Band-structure page: Bands & DOS / Topology / Kronig–Penney / Guide
 │   ├── special_relativity.py    # the Special relativity & scattering page: Lorentz / Particle kinematics / Scattering / Guide (ui/relativity.py is the GENERAL relativity page)
+│   ├── research.py              # the Research tools page: Data / Sensitivity & surrogates / Verify Bayesian tools / Spectral / Plot digitizer / Claim checker / Backend & guide
 │   ├── fluids.py                # the Fluids page: Viscous flows / Boundary layers / Potential flow / Waves & solitons / Dimensional analysis / Guide
 │   ├── thermo.py                # the Thermodynamics page: Potentials & Maxwell relations / Equations of state / Heat engines / Entropy production / Guide
 │   ├── mech.py                  # the Analytical-mechanics page: Lagrangian ⇄ Hamiltonian / Poisson & canonical / Normal modes / Rigid bodies / Constraints / Guide
@@ -312,6 +313,13 @@ math-rep-system/
     ├── thermo_eos.py               # van der Waals / Redlich-Kwong / Dieterici: critical point, coexistence two ways, Clausius-Clapeyron, corresponding states
     ├── thermo_cycles.py            # Carnot/Otto/Diesel/Brayton/Stirling built leg by leg; two-reservoir second law; Joule, conduction, mixing, Curzon-Ahlborn
     ├── thermo_plots.py, thermo_links.py  # figures; the partition-function bridge, the Hessian of F -> Matrix workbench, Statistical mechanics
+    ├── rs_backend.py               # optional JAX: jitted model evaluation and jax.grad, with the NumPy/SymPy fallback and a cross-check
+    ├── rs_units.py, rs_ingest.py   # a tested unit parser (prefixes, offsets, SI) and the table reader with a cleaning report
+    ├── rs_sensitivity.py           # Sobol'/Morris/derivative measures, polynomial chaos and Gaussian-process surrogates, analytic benchmarks
+    ├── rs_bayes_verify.py          # diagnostics vs closed forms, sampler vs exact posterior, simulation-based calibration, coverage
+    ├── rs_spectral.py              # periodogram/Welch/Lomb-Scargle, peak fits vs the Cramer-Rao bound, alias candidates, spectrogram
+    ├── rs_digitize.py, rs_claims.py  # affine plot calibration and extraction with a synthetic-chart self-test; the claim checker and its error-rate study
+    ├── rs_plots.py, rs_links.py    # figures; hand-offs to Posterior sampling, Curve fitting, Dimensional analysis
     ├── fl_flows.py                 # exact viscous flows (plane, pipe, Taylor-Couette, Stokes I/II) checked against Navier-Stokes and a second numerical solve
     ├── fl_boundary.py              # Falkner-Skan by collocation: Blasius, Hiemenz, separation (beta as an unknown), momentum integral
     ├── fl_potential.py             # complex-potential flows in real form, the cylinder with circulation (d'Alembert, Kutta-Joukowski, Blasius theorem)
@@ -929,6 +937,7 @@ Decisions and operational details that don't belong in the README.
     zero, so the search starts at −½(1.3λ)².
 - **Special relativity and scattering** (`modules/rel_*.py`, `ui/special_relativity.py`). Events are built (CM frame, then boosted) and the four-vectors examined, so a wrong boost shows up as broken conservation; the Thomas-Wigner angle is taken from a polar decomposition of the product and compared with its closed form; the partial-wave sum, the integral of |f|^2 and the optical theorem are three routes to one cross section.
 - **Thermodynamics** (`modules/thermo_*.py`, `ui/thermo.py`). Cycle quantities come from quadrature along each path and are then compared with the laws (an adiabat's computed heat must vanish; the loop's area must equal the work; the integral of dQ/T must close); the Gibbs paradox is tested through the 1/N! in the Sackur-Tetrode entropy derived from the free energy, not from a formula typed in.
+- **Research tools** (`modules/rs_*.py`, `ui/research.py`). Every tool tests itself against something with a known answer, and the tests of the tests are part of the design: simulation-based calibration is also run on a deliberately over-confident posterior and must reject it; the claim checker's error rates are measured on simulated data; the unit parser is compared with the older parser for every unit both know (sympy's internal mass base is the gram, so its factors are divided by 1000^(mass exponent)); the credible-interval coverage check compares with the coverage the app's own prior implies in closed form, not with a nominal 95%.
 - **Fluids** (`modules/fl_*.py`, `ui/fluids.py`). Every exact flow is tested twice, by substitution into the equations and by an independent numerical solve; the cylinder's lift and drag come from integrating the surface pressure (not from a formula) and are then compared with Blasius's contour-integral theorem; the KdV phase shift is compared with the closed form on a real collision; the Hartree separation value is found with beta as an unknown of the boundary-value problem because the attached branch cannot be continued through it.
 - **Analytical mechanics** (`modules/mech_*.py`, `ui/mech.py`). Built on `cc_hamiltonian` rather than beside it: the new code takes a MechanicalSystem and adds checks that need the numerical path.
   - *A conserved quantity is tested on the path that was integrated,* never only symbolically (`evaluate_along`); the same initial state is integrated from Euler–Lagrange and from Hamilton's equations.

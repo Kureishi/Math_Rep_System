@@ -15,8 +15,8 @@ SKIP_DIRS = {".mypy_cache", "__pycache__", ".venv", "venv", ".git", ".pytest_cac
 
 # an import name that is not its pip distribution's name (or is part of another distribution)
 IMPORT_TO_DIST = {d.module: d.dist for d in optional_deps.DEPS} | {"mpl_toolkits": "matplotlib", "yaml": "PyYAML"}
-# imported only if present, and installed from its own optional file (requirements-gpu.txt): deliberately not in requirements.txt
-OPTIONAL_ELSEWHERE = {"cupy"}
+# imported only if present, and installed from its own optional file (requirements-gpu.txt, requirements-jax.txt): deliberately not in requirements.txt
+OPTIONAL_ELSEWHERE = {"cupy", "jax"}
 # listed in requirements.txt although the code never `import`s it by that name -- and why, so a stale pin is not mistaken for one of these
 USED_INDIRECTLY = {
     "httpx": "the HTTP client the OpenAI SDK uses (pinned: the SDK and httpx have had incompatible releases)",
