@@ -332,11 +332,11 @@ class SphereSolution:
 
     def interior(self, r: np.ndarray, theta: np.ndarray) -> np.ndarray:
         x = np.cos(theta)
-        return sum(a * (np.asarray(r) / self.radius) ** l * special.eval_legendre(l, x) for l, a in enumerate(self.coeffs))
+        return sum((a * (np.asarray(r) / self.radius) ** l * special.eval_legendre(l, x) for l, a in enumerate(self.coeffs)), np.zeros(np.broadcast(np.asarray(r), x).shape))
 
     def exterior(self, r: np.ndarray, theta: np.ndarray) -> np.ndarray:
         x = np.cos(theta)
-        return sum(a * (self.radius / np.asarray(r)) ** (l + 1) * special.eval_legendre(l, x) for l, a in enumerate(self.coeffs))
+        return sum((a * (self.radius / np.asarray(r)) ** (l + 1) * special.eval_legendre(l, x) for l, a in enumerate(self.coeffs)), np.zeros(np.broadcast(np.asarray(r), x).shape))
 
     def potential(self, pts: np.ndarray) -> np.ndarray:
         pts = np.atleast_2d(pts)

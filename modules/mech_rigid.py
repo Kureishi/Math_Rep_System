@@ -38,7 +38,7 @@ def inertia_from_points(masses: np.ndarray, pos: np.ndarray) -> tuple[float, np.
     com = (m[:, None] * r).sum(axis=0) / total
 
     def tensor(x: np.ndarray) -> np.ndarray:
-        return sum(mi * (float(xi @ xi) * np.eye(3) - np.outer(xi, xi)) for mi, xi in zip(m, x))
+        return sum((mi * (float(xi @ xi) * np.eye(3) - np.outer(xi, xi)) for mi, xi in zip(m, x)), np.zeros((3, 3)))
 
     return total, com, tensor(r - com), tensor(r)
 

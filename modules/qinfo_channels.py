@@ -38,7 +38,7 @@ class Channel:
     checks: CheckList = field(default_factory=CheckList)
 
     def apply(self, rho: np.ndarray) -> np.ndarray:
-        return sum(k @ rho @ k.conj().T for k in self.kraus)
+        return sum((k @ rho @ k.conj().T for k in self.kraus), np.zeros((self.d_out, self.d_out), dtype=complex))
 
 
 # ------------------------------------------------------------------------------------------ builders

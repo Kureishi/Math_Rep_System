@@ -133,7 +133,7 @@ def check_chain(n: int, m: float = 1.0, k: float = 1.0) -> CheckList:
         shape = np.sin(np.arange(1, n + 1) * jj * math.pi / (n + 1))
         v = modes.shapes[:, jj - 1]
         cos = abs(float(shape @ v)) / (np.linalg.norm(shape) * np.linalg.norm(v))
-        bad = max(bad, 1 - cos)
+        bad = max(bad, float(1 - cos))
     ck.add("the mode shapes are sin(i j π/(N+1)) (up to normalisation)", bad < 1e-10, f"largest deviation of the direction cosine from 1: {bad:.1e}")
     free_m, free_k = chain_matrices(n, m, k, "free")
     if n >= 2:

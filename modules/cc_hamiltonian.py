@@ -417,7 +417,7 @@ def verify_system(sys_: MechanicalSystem, z0: np.ndarray | None = None, t_end: f
         fH_dp = sp.lambdify(sys_.q + sys_.p, [sp.diff(sys_.H, pi).subs(sub) for pi in sys_.p], "numpy")
         fmom = sp.lambdify(sys_.q + sys_.qd, [m.subs(sub) for m in mom], "numpy")
         # dp/dt from Hamilton vs d/dt(dL/dqdot) from the Euler-Lagrange accelerations
-        pdot_el = [(sum(sp.diff(m, q) * v for q, v in zip(sys_.q, sys_.qd)) + sum(sp.diff(m, v) * a for v, a in zip(sys_.qd, sys_.accelerations))) for m in mom]
+        pdot_el = [(sp.Add(*(sp.diff(m, q) * v for q, v in zip(sys_.q, sys_.qd))) + sp.Add(*(sp.diff(m, v) * a for v, a in zip(sys_.qd, sys_.accelerations)))) for m in mom]
         f_el = sp.lambdify(sys_.q + sys_.qd, [e.subs(sub) for e in pdot_el], "numpy")
         f_hdq = sp.lambdify(sys_.q + sys_.p, [(-sp.diff(sys_.H, q)).subs(sub) for q in sys_.q], "numpy")
         worst_v = worst_p = 0.0

@@ -426,7 +426,7 @@ def _tensor_divergence(cs: CoordSystem, q: list[sp.Symbol], h: list[sp.Expr], F:
         return None
     if nab is None:
         return None
-    tr = sum(nab[i, i] for i in range(3))
+    tr = nab[0, 0] + nab[1, 1] + nab[2, 2]
     back = {sp.Symbol(s.name): s for s in q}
     return tr.subs({k: v for k, v in back.items()})
 

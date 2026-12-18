@@ -74,7 +74,7 @@ def stokes_from_density(rho: np.ndarray) -> np.ndarray:
 
 
 def density_from_stokes(s: np.ndarray) -> np.ndarray:
-    return 0.5 * sum(s[i] * SIGMA[i] for i in range(4))
+    return 0.5 * sum((s[i] * SIGMA[i] for i in range(4)), np.zeros((2, 2), dtype=complex))
 
 
 @dataclass

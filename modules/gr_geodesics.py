@@ -160,7 +160,7 @@ def initial_from_conserved(system: GeodesicSystem, r0: float, E: float, L: float
     g = system.g(np.array(x0))
     if abs(g[0, 1]) > 1e-12 or abs(g[1, 2]) > 1e-12 or abs(g[1, 3]) > 1e-12 or abs(g[0, 2]) > 1e-12 or abs(g[2, 3]) > 1e-12:
         raise GRInputError("This metric has cross terms in r or theta; use coordinate velocities instead.")
-    block = g[np.ix_([0, 3], [0, 3])]
+    block = np.array([[g[0, 0], g[0, 3]], [g[3, 0], g[3, 3]]])
     try:
         ut, uphi = np.linalg.solve(block, np.array([-E, L]))
     except np.linalg.LinAlgError:

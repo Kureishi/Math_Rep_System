@@ -97,7 +97,7 @@ def constrained_motion(l_text: str, coords: list[str], g_text: str, params: dict
         force[:, k] = lam[k] * gr
         gv[k] = float(gf(*q))
         gd[k] = float(gr @ v)
-    energy = mc.evaluate_along(sys_, sum(v * sp.diff(sys_.L, v) for v in sys_.qd) - sys_.L, mc.Trajectory(ts, sol.y[:n], sol.y[n:], sol, sys_))
+    energy = mc.evaluate_along(sys_, sp.Add(*(v * sp.diff(sys_.L, v) for v in sys_.qd)) - sys_.L, mc.Trajectory(ts, sol.y[:n], sol.y[n:], sol, sys_))
     run = ConstrainedRun(ts, sol.y[:n], sol.y[n:], lam, force, gv, gd, energy, sys_, g)
     ck = run.checks
     ck.add("the constraint is kept: g(q(t)) stays at the integration error", float(np.abs(gv).max()) < 1e-8 * max(1.0, float(np.abs(sol.y[:n]).max()) ** 2), f"largest |g| = {np.abs(gv).max():.1e} over t ∈ [0, {t_end:g}]")

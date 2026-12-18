@@ -169,7 +169,7 @@ def check_multipoles(charges: es.ChargeSet, origin: np.ndarray | None = None, lm
             ck.add("the monopole is origin-free", abs(m2.monopole - mom.monopole) <= 1e-12 * mom.abs_charge, f"Q = {mom.monopole:.6g} C at both origins")
         elif l0 == 1:
             d = float(np.linalg.norm(m2.dipole - mom.dipole))
-            ck.add("the dipole of a neutral set does not depend on the origin", d <= 1e-10 * (np.linalg.norm(mom.dipole) + 1e-300), f"|Δp| = {d:.2e} C·m after shifting the origin by {np.linalg.norm(shift):.3g} m")
+            ck.add("the dipole of a neutral set does not depend on the origin", bool(d <= 1e-10 * (np.linalg.norm(mom.dipole) + 1e-300)), f"|Δp| = {d:.2e} C·m after shifting the origin by {np.linalg.norm(shift):.3g} m")
         else:
             d = float(np.abs(m2.quadrupole - mom.quadrupole).max())
             ck.add("the quadrupole of a set with no monopole or dipole does not depend on the origin", d <= 1e-10 * (np.abs(mom.quadrupole).max() + 1e-300), f"largest change of a tensor entry {d:.2e} C·m²")
@@ -263,7 +263,7 @@ def dipole_in_field(p: np.ndarray, pos: np.ndarray, potential: str, d_values: np
     for name, errs, tol_order in (("energy U = −p·E", st.energy_err, 2.0), ("force F = (p·∇)E", st.force_err, 2.0), ("torque τ = p × E", st.torque_err, 2.0)):
         o = order(errs)
         exact_zero = float(np.max(errs)) <= 1e-12 * (abs(u_f) + np.linalg.norm(f_f) + np.linalg.norm(t_f) + 1e-300)
-        ck_ok = exact_zero or (math.isfinite(o) and abs(o - tol_order) < 0.3)
+        ck_ok = bool(exact_zero or (math.isfinite(o) and abs(o - tol_order) < 0.3))
         st.checks.add(f"the pair of charges converges to the dipole formula for the {name}", ck_ok,
                       "exact for this field (the pair has no error)" if exact_zero else f"error ∝ d^{o:.2f} as d is halved (expected d²); errors {', '.join(f'{e:.1e}' for e in errs)}")
     return st
