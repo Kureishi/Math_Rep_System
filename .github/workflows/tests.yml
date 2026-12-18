@@ -15,6 +15,18 @@ jobs:
     name: pytest (${{ matrix.os }}, Python ${{ matrix.python-version }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30   # a stuck job should fail in half an hour, not hold a runner for the 6-hour default
+    env:
+      # With `-n auto` every pytest-xdist worker is its own process, and NumPy/SciPy start a BLAS/OpenMP thread pool in each one: on a 4-core runner
+      # that is 16+ busy threads fighting over 4 cores. It shows up as tests that take 100x their normal time (a 0.5 s ODE test measured at 54 s on
+      # windows-latest) and, on Windows, as workers that die outright inside the BLAS library ("worker 'gw0' crashed ... node down: Not properly
+      # terminated"). One thread per worker is also the fastest configuration for this suite, whose arrays are small.
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      # If a worker still dies, print the Python stack of every thread at the moment of the crash (and, via faulthandler_timeout in pyproject.toml,
+      # of any test that runs suspiciously long) instead of only "worker crashed", which says nothing about where.
+      PYTHONFAULTHANDLER: "1"
+      PYTHONUNBUFFERED: "1"
     strategy:
       # fail-fast: false so a failure on one OS/version doesn't cancel
       # the others mid-run -- seeing all the results is more useful than

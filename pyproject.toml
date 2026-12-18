@@ -3,6 +3,9 @@ pythonpath = ["."]
 testpaths = ["tests"]
 # A hung test must fail the run quickly, not occupy a CI runner until the job-level limit.
 timeout = 240
+# pytest-timeout's default method on Windows ('thread') ends the whole worker process when a test overruns, which xdist reports only as "worker crashed".
+# Dump every thread's stack well before that happens, so a stalled test names the line it is stuck on.
+faulthandler_timeout = 150
 markers = [
     "slow: engine tests of about 10 s or more on one core (Kerr curvature, big Monte Carlo / finite-size-scaling runs); skipped with -m 'not slow' in the CI matrix, run in full by the coverage job",
 ]

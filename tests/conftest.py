@@ -7,8 +7,16 @@ prompt (the same routing technique used throughout manual testing while
 building this app), and can be pointed at a custom extraction payload via
 `payload_json`.
 """
-import pytest
-from hypothesis import settings as _hypothesis_settings
+import os
+
+# One BLAS/OpenMP thread per process. This must be set before NumPy is first imported, which is why it is the first thing in the first conftest. With pytest-xdist (`-n auto`)
+# every worker would otherwise start a thread pool as large as the machine, so N workers run N x cores threads: tests slow down by orders of magnitude and, on Windows,
+# a worker can die inside the BLAS library. setdefault: an explicit setting in the environment (for example from CI) wins.
+for _var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ.setdefault(_var, "1")
+
+import pytest  # noqa: E402
+from hypothesis import settings as _hypothesis_settings  # noqa: E402
 
 # Hypothesis' default 200ms per-example deadline is wrong for this suite.
 # Nearly every property test drives SymPy, whose first call on a fresh
