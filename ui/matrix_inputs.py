@@ -258,7 +258,7 @@ def _grid_editor(name: str, rows: int, cols: int) -> None:
                 for j in range(cols):
                     key = f"mx_cell_{name}_{ver}_{i}_{j}"
                     ss.setdefault(key, cells[i][j])
-                    cells[i][j] = columns[j].text_input(f"{name}[{i + 1},{j + 1}]", key=key, label_visibility="collapsed")
+                    cells[i][j] = columns[j].text_input(f"{name}[{i + 1},{j + 1}]", key=key, label_visibility="collapsed", persist_state="session")
         return
     if style == "Cell grid [ ]":
         st.caption(f"A {rows} × {cols} matrix is too large for the bracket grid ({MAX_BRACKET_GRID} × {MAX_BRACKET_GRID} at most); the spreadsheet editor is used instead.")
@@ -292,7 +292,7 @@ def _library_panel(name: str) -> None:
 
 
 def _paste_panel(name: str) -> None:
-    st.text_area("Paste a matrix", key=f"mx_paste_{name}", height=110, placeholder="[[1, 2], [3, 4]]   or   [1 2; 3 4]   or   1 & 2 \\\\ 3 & 4   or rows of numbers",
+    st.text_area("Paste a matrix", key=f"mx_paste_{name}", persist_state="session", height=110, placeholder="[[1, 2], [3, 4]]   or   [1 2; 3 4]   or   1 & 2 \\\\ 3 & 4   or rows of numbers",
                  help="Python/NumPy lists, MATLAB, LaTeX bmatrix bodies, or rows separated by commas, tabs or spaces (copy a block from a spreadsheet).")
     st.button(f"Read into {name}", key=f"mx_paste_go_{name}", on_click=_cb_paste, args=(name,))
     from ui.common import check_upload_size
@@ -349,8 +349,12 @@ def matrix_editor() -> list[str]:
     ss.setdefault(f"mx_rows_{name}", rows0)
     ss.setdefault(f"mx_cols_{name}", cols0)
     size = st.columns([1, 1, 2])
-    rows = int(size[0].number_input("Rows", 1, mc.MAX_DIM, step=1, key=f"mx_rows_{name}"))
-    cols = int(size[1].number_input("Columns", 1, mc.MAX_DIM, step=1, key=f"mx_cols_{name}"))
+    # persist_state="session": these widgets exist once per matrix, so choosing another matrix stops drawing them and Streamlit would
+    # drop their values; seeding them again from session_state is not enough, because the browser then draws the re-created widget at
+    # its default (Rows 1, Columns 1, blank cells) and the next run saves THAT over the real matrix. persist_state keeps the value
+    # while the widget is not drawn and tells the browser to show it again on return.
+    rows = int(size[0].number_input("Rows", 1, mc.MAX_DIM, step=1, key=f"mx_rows_{name}", persist_state="session"))
+    cols = int(size[1].number_input("Columns", 1, mc.MAX_DIM, step=1, key=f"mx_cols_{name}", persist_state="session"))
     size[2].radio("Entry style", ["Cell grid [ ]", "Spreadsheet"], horizontal=True, key="mx_style", help="The bracket grid is for small matrices; the spreadsheet handles up to 60 × 60 and pastes from Excel.")
     ss["mx_dims"][name] = (rows, cols)
     _grid_editor(name, rows, cols)

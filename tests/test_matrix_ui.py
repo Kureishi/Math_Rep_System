@@ -299,3 +299,29 @@ def test_an_incoming_payload_with_a_bad_matrix_does_not_crash_the_page():
     at.session_state["_pending_prefill"] = {ml.INCOMING_KEY: {"matrices": {"A": [[]]}, "select": "A"}}
     at.run()
     assert not at.exception
+
+
+def test_per_matrix_widgets_keep_their_value_when_another_matrix_is_chosen():
+    """Rows, Columns, the cells and the paste box exist once per matrix, so picking another matrix stops drawing them.
+
+    Streamlit then drops their values, and re-seeding them from session_state is not enough in a real browser: the re-created
+    widget is drawn at its default (Rows 1, Columns 1, blank cells) and the next run saves those defaults over the matrix, so
+    A -> B -> A emptied A and repeating it shrank it. AppTest cannot see this (it passes with or without the fix), so the guard is
+    on the source: every widget whose key names the matrix must say persist_state=\"session\".
+    """
+    import ast
+
+    source = (Path(__file__).resolve().parent.parent / "ui" / "matrix_inputs.py").read_text(encoding="utf-8")
+    checked = 0
+    for node in ast.walk(ast.parse(source)):
+        if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in ("number_input", "text_input", "text_area")):
+            continue
+        key = next((kw.value for kw in node.keywords if kw.arg == "key"), None)
+        key_text = ast.unparse(key) if key is not None else ""
+        # the cell widgets take their key from a local variable built as f"mx_cell_{name}_..."
+        if not (any(p in key_text for p in ("mx_rows_", "mx_cols_", "mx_paste_")) or key_text == "key"):
+            continue
+        checked += 1
+        persist = next((kw.value for kw in node.keywords if kw.arg == "persist_state"), None)
+        assert isinstance(persist, ast.Constant) and persist.value == "session", f"{key_text} must pass persist_state=\"session\""
+    assert checked == 4, f"expected the 4 per-matrix widgets (rows, columns, cell, paste box), found {checked}"
