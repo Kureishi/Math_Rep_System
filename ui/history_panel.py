@@ -13,6 +13,7 @@ import streamlit as st
 
 from modules import history
 from ui import view_state
+from modules.router import WORD_PROBLEM
 from ui.actions import flash
 
 SHOWN_UNFILTERED = 25                 # entries listed when the filter is empty (starred ones are always listed)
@@ -87,6 +88,16 @@ def _load(entry: dict) -> None:
     n_restored = view_state.restore(entry["id"])
     if n_restored:
         flash(f"Restored {n_restored} saved view setting(s)", "🗂️")        # the caller reruns right after: st.toast would be discarded
+
+
+def open_in_solver(entry_id: int) -> bool:
+    """Open a saved problem the way the History list's load button does (and switch to the word-problem solver, so it is what you see). For other pages that list
+    past problems: the Research journal and "Have I solved this?". Returns False when the entry is gone. The caller reruns; app.py applies the mode switch."""
+    if not history.exists(entry_id):
+        return False
+    _load({"id": entry_id})
+    st.session_state["_pending_mode"] = WORD_PROBLEM
+    return True
 
 
 # ------------------------------------------------------------------------------------------ rendering

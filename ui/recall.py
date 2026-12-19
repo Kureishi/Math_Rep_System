@@ -1,11 +1,10 @@
 """The 'Have I solved this before?' page (modules/recall.py): search the history by meaning, wording and equation shape."""
 import streamlit as st
 
-from modules import history, recall
+from modules import recall
 from modules.llm_client import LMStudioClient, pick_embedding_model
-from modules.router import WORD_PROBLEM
 from modules.similarity import problem_shape
-from ui import view_state
+from ui import history_panel
 
 _REPORT = "_recall_report"
 _BADGE = {"same": "✅ Same problem", "very similar": "🟢 Very similar", "related": "🔵 Related"}
@@ -14,15 +13,9 @@ _SIGNAL_NAMES = {"meaning": "meaning (embedding model)", "wording": "wording", "
 
 def _open(entry_id: int) -> None:
     """Open a past problem in the solver, the way the sidebar's history list does."""
-    loaded = history.load(entry_id)
-    if loaded is None:
+    if not history_panel.open_in_solver(entry_id):
         st.warning("That problem is no longer in the history.")
         return
-    text, model, report, steps, scenarios = loaded
-    st.session_state.update(problem_text=text, model=model, report=report, steps=steps, scenarios=scenarios,
-                            pdf_bytes=None, plot_snapshots={})
-    st.session_state["_pending_mode"] = WORD_PROBLEM        # app.py applies it before the sidebar's mode radio exists
-    view_state.restore(entry_id)
     st.rerun()
 
 

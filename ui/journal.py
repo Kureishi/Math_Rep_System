@@ -3,7 +3,41 @@ Research-journal mode: stitch chosen history entries into one running Markdown d
 """
 import streamlit as st
 from modules.research_journal import build_journal_entry, generate_journal_markdown
-from modules import history
+from modules import exporter, history
+from ui import history_panel
+
+
+def _solution_markdown(entry_id: int) -> str | None:
+    """The whole saved solution as Markdown (problem, variables, equations, step-by-step working, results, checks): the same report the Share dialog exports.
+    None when the entry is gone."""
+    loaded = history.load(entry_id)
+    if loaded is None:
+        return None
+    text, model, report, steps, scenarios = loaded
+    try:
+        return exporter.build_markdown(text, model, report, steps, scenarios)
+    except Exception:  # noqa: BLE001  -- an old or odd entry still reads, just with the journal's shorter layout
+        return generate_journal_markdown([build_journal_entry(entry_id, loaded)], title=f"Problem {entry_id}")
+
+
+def _reader_body(entry_id: int) -> None:
+    md = _solution_markdown(entry_id)
+    if md is None:
+        st.warning("That problem is no longer in the history.")
+        return
+    # the buttons come first: the solution below can be long, and they should not need a scroll to reach
+    left, right = st.columns(2)
+    left.download_button("⬇️ Download (Markdown)", data=md, file_name=f"problem_{entry_id}.md", mime="text/markdown", key=f"journal_read_dl_{entry_id}", width="stretch")
+    if right.button("Open in the solver", key=f"journal_read_open_{entry_id}", type="primary", icon=":material/restart_alt:", width="stretch",
+                    help="Load it into the word-problem solver, like the History list does"):
+        if history_panel.open_in_solver(entry_id):
+            st.rerun()                          # a full rerun (a dialog reruns alone otherwise): closes the dialog and applies the mode switch
+    st.markdown(md)
+
+
+def _show_solution(entry_id: int, title: str) -> None:
+    """The saved solution in a dialog, so reading it neither loses the place in the concept list nor replaces the problem open in the solver."""
+    st.dialog(title, width="large")(lambda: _reader_body(entry_id))()
 
 
 def render_research_journal_tab():
@@ -37,7 +71,17 @@ def render_research_journal_tab():
                     for m in matches:
                         badge = "✅" if m["passed"] else "⚠️"
                         snippet = m["problem_text"][:90] + ("..." if len(m["problem_text"]) > 90 else "")
-                        st.caption(f"{badge} [{m['id']}] {snippet}")
+                        text_col, read_col, open_col = st.columns([8, 1.3, 1.3], vertical_alignment="center")
+                        text_col.caption(f"{badge} [{m['id']}] {snippet}")
+                        # an entry can be listed under several concepts, so the concept is part of the key
+                        if read_col.button("Read", icon=":material/article:", key=f"journal_read_{c['concept']}_{m['id']}", type="tertiary",
+                                           help="Read the solution that was saved"):
+                            _show_solution(m["id"], f"[{m['id']}] {m['problem_text'][:60].rstrip()}" + ("…" if len(m["problem_text"]) > 60 else ""))
+                        if open_col.button("Open", icon=":material/restart_alt:", key=f"journal_open_{c['concept']}_{m['id']}", type="tertiary",
+                                           help="Open it in the solver (like the History list)"):
+                            if history_panel.open_in_solver(m["id"]):
+                                st.rerun()
+                            st.warning("That problem is no longer in the history.")
 
     with tab_build:
         st.caption("Pick a set of solved problems and combine them into one Markdown document: "
