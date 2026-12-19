@@ -169,7 +169,7 @@ Markdown, PDF, Python, or a Jupyter notebook.
   exploration from units alone), **Extraction diff**, **Compare solves**
   (`solve_compare.py`: two solves, or a what-if of one with some inputs changed, lined
   up on answers, inputs, equations and verification; no LLM call), **Research
-  journal** (browse solved problems by concept; **Read** shows the saved solution with its working, **Open** loads it into the solver like History does), and the science and research modes described below (quantum mechanics and information, optics, electromagnetism, band structure, mechanics, special and general relativity, statistical mechanics, thermodynamics, fluids, the numerics lab, the research tools).
+  journal** (browse solved problems by concept; **Read** shows the saved solution with its working, **Open** loads it into the solver like History does; **Build a journal** stitches chosen problems into one Markdown document, optionally with the full step-by-step working), and the science and research modes described below (quantum mechanics and information, optics, electromagnetism, band structure, mechanics, special and general relativity, statistical mechanics, thermodynamics, fluids, the numerics lab, the research tools).
 
 **Plots and animations**
 - Interactive 2D line, 3D surface, contour, feasible-region, ODE, recurrence and

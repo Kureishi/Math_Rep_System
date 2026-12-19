@@ -5,6 +5,7 @@ import streamlit as st
 from modules.research_journal import build_journal_entry, generate_journal_markdown
 from modules import exporter, history
 from ui import history_panel
+from ui.actions import flash
 
 
 def _solution_markdown(entry_id: int) -> str | None:
@@ -18,6 +19,12 @@ def _solution_markdown(entry_id: int) -> str | None:
         return exporter.build_markdown(text, model, report, steps, scenarios)
     except Exception:  # noqa: BLE001  -- an old or odd entry still reads, just with the journal's shorter layout
         return generate_journal_markdown([build_journal_entry(entry_id, loaded)], title=f"Problem {entry_id}")
+
+
+def _open_entry(entry_id: int) -> None:
+    """on_click callback: a callback is followed by a rerun on its own, so this page never calls st.rerun() next to a toast (tests/test_toast_rerun.py)."""
+    if not history_panel.open_in_solver(entry_id):
+        flash("That problem is no longer in the history.", "⚠️")
 
 
 def _reader_body(entry_id: int) -> None:
@@ -77,11 +84,8 @@ def render_research_journal_tab():
                         if read_col.button("Read", icon=":material/article:", key=f"journal_read_{c['concept']}_{m['id']}", type="tertiary",
                                            help="Read the solution that was saved"):
                             _show_solution(m["id"], f"[{m['id']}] {m['problem_text'][:60].rstrip()}" + ("…" if len(m["problem_text"]) > 60 else ""))
-                        if open_col.button("Open", icon=":material/restart_alt:", key=f"journal_open_{c['concept']}_{m['id']}", type="tertiary",
-                                           help="Open it in the solver (like the History list)"):
-                            if history_panel.open_in_solver(m["id"]):
-                                st.rerun()
-                            st.warning("That problem is no longer in the history.")
+                        open_col.button("Open", icon=":material/restart_alt:", key=f"journal_open_{c['concept']}_{m['id']}", type="tertiary",
+                                        help="Open it in the solver (like the History list)", on_click=_open_entry, args=(m["id"],))
 
     with tab_build:
         st.caption("Pick a set of solved problems and combine them into one Markdown document: "
@@ -96,6 +100,9 @@ def render_research_journal_tab():
         selected_labels = st.multiselect("Select problems to include", list(options.keys()),
                                            key="journal_selected_problems")
         title = st.text_input("Journal title", value="Research Journal", key="journal_title")
+        include_working = st.toggle("Include the full working", key="journal_include_working",
+                                    help="Adds each problem's step-by-step solution and every verification check, not just the results and the checks that failed. "
+                                         "The document gets longer. Applies when you press Generate journal.")
         if st.button("Generate journal", key="journal_generate_button") and selected_labels:
             entry_ids = [options[label] for label in selected_labels]
             row_by_id = {r["id"]: r for r in recent}
@@ -106,7 +113,7 @@ def render_research_journal_tab():
                     continue
                 timestamp = row_by_id.get(eid, {}).get("timestamp", "")
                 entries.append(build_journal_entry(eid, loaded, timestamp=timestamp))
-            st.session_state["_journal_markdown"] = generate_journal_markdown(entries, title=title)
+            st.session_state["_journal_markdown"] = generate_journal_markdown(entries, title=title, include_working=include_working)
             st.toast(f"Journal '{title}' generated", icon="📔")
 
         journal_md = st.session_state.get("_journal_markdown")

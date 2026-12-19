@@ -2,6 +2,7 @@
 already-loaded history entries into one Markdown document."""
 from modules.equation_engine import build_model
 from modules.verifier import VerificationReport, CheckResult
+from modules.solver import SolutionStep
 from modules.research_journal import JournalEntry, build_journal_entry, generate_journal_markdown
 
 
@@ -96,3 +97,30 @@ def test_journal_flags_failed_verification():
 def test_empty_entry_list_produces_placeholder_not_crash():
     md = generate_journal_markdown([])
     assert "No entries selected" in md
+
+
+def _entry_with_steps():
+    entry = _newton_entry()
+    entry.steps_by_target = {"F": [SolutionStep("Start from: eq1", "F = a m", "Newton's second law"),
+                                    SolutionStep("Technique", "Substitute the known values and evaluate")]}
+    return entry
+
+
+def test_the_shorter_journal_has_no_working_and_lists_only_failed_checks():
+    md = generate_journal_markdown([_entry_with_steps()])
+    assert "Step-by-step working" not in md and "Symbolic check" not in md
+
+
+def test_the_full_working_adds_every_step_and_every_check():
+    md = generate_journal_markdown([_entry_with_steps()], include_working=True)
+    assert "Step-by-step working: solving for `F`" in md and "1. Start from: eq1" in md and "2. Technique" in md
+    assert "$$F = a m$$" in md and "*Newton's second law*" in md
+    assert "Substitute the known values and evaluate" in md and "$$Substitute" not in md       # a sentence is not set as math
+    assert "✅ Symbolic check: ok" in md                                                      # the passing check too, not only failures
+
+
+def test_the_full_working_does_not_list_a_failed_check_twice():
+    entry = _entry_with_steps()
+    entry.report = VerificationReport(passed=False, checks=[CheckResult("Dimension check", False, "units differ")])
+    md = generate_journal_markdown([entry], include_working=True)
+    assert md.count("units differ") == 1

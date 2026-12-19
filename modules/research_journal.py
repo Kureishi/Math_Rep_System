@@ -35,6 +35,7 @@ from modules.equation_engine import ProblemModel
 from modules.verifier import VerificationReport
 from modules.solver import SolutionStep
 from modules.concept_index import concept_tags_for_model
+from modules.latex_text import looks_like_prose
 
 
 @dataclass
@@ -65,7 +66,25 @@ def _entry_heading(entry: JournalEntry) -> str:
     return f"Problem {entry.entry_id}: {snippet}"
 
 
-def _render_entry(entry: JournalEntry) -> list[str]:
+def _render_working(entry: JournalEntry) -> list[str]:
+    """The step-by-step solution for each target, then EVERY verification check (the shorter journal lists only the ones that failed)."""
+    lines: list[str] = []
+    for target, steps in entry.steps_by_target.items():
+        lines += [f"**Step-by-step working: solving for `{target}`**", ""]
+        for i, step in enumerate(steps, 1):
+            lines += [f"{i}. {step.description}", ""]
+            # a sentence (the "Technique" step) is not math: set as math it would lose its spaces
+            lines += [f"   {step.expression}" if looks_like_prose(step.expression) else f"   $${step.expression}$$", ""]
+            if step.explanation:
+                lines += [f"   *{step.explanation}*", ""]
+    if entry.report.checks:
+        lines += ["**Verification checks:**", ""]
+        lines += [f"- {'✅' if c.passed else '❌'} {c.label}: {c.detail}" for c in entry.report.checks]
+        lines.append("")
+    return lines
+
+
+def _render_entry(entry: JournalEntry, include_working: bool = False) -> list[str]:
     lines = [f"## {_entry_heading(entry)}", ""]
 
     badge = "✅ Verified" if entry.report.passed else "⚠️ Verification did not pass"
@@ -119,8 +138,11 @@ def _render_entry(entry: JournalEntry) -> list[str]:
             lines.append(f"- {name} = {answer_value:g}")
         lines.append("")
 
+    if include_working:
+        lines.extend(_render_working(entry))
+
     failed_checks = [c for c in entry.report.checks if not c.passed]
-    if failed_checks:
+    if failed_checks and not include_working:          # the full working already lists every check, failed ones included
         lines.append("**Verification notes:**")
         lines.append("")
         for c in failed_checks:
@@ -141,13 +163,14 @@ def _render_entry(entry: JournalEntry) -> list[str]:
     return lines
 
 
-def generate_journal_markdown(entries: list[JournalEntry], title: str = "Research Journal") -> str:
+def generate_journal_markdown(entries: list[JournalEntry], title: str = "Research Journal", include_working: bool = False) -> str:
     """Assembles `entries` (in the order given -- callers should sort
     however makes sense for the journal, e.g. chronological or grouped
     by concept before calling this) into one Markdown document: a
     header, a table of contents, a "concepts covered" summary (the
     research-memory payoff -- one place showing everything this session
-    touched), then one section per entry."""
+    touched), then one section per entry. `include_working` adds each entry's
+    step-by-step solution and every verification check to its section."""
     lines = [f"# {title}", ""]
 
     if not entries:
@@ -177,6 +200,6 @@ def generate_journal_markdown(entries: list[JournalEntry], title: str = "Researc
     lines.append("")
 
     for entry in entries:
-        lines.extend(_render_entry(entry))
+        lines.extend(_render_entry(entry, include_working))
 
     return "\n".join(lines)
