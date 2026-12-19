@@ -904,7 +904,8 @@ Decisions and operational details that don't belong in the README.
     passed the angle to `sympify`, which evaluates code, and a test that fed it `__import__` found it.
   - *Streamlit state.* Cell widgets carry a per-matrix version in their key; anything that changes a matrix from outside the grid (library, paste, upload, "use result",
     a hand-off, a template) bumps the version so fresh widgets read the new content, because a widget's value cannot be set after it is drawn. The store keeps entries
-    outside the shown size, so shrinking and regrowing a matrix restores them. Brackets are CSS on a keyed container using `currentColor`, so they follow the theme.
+    outside the shown size, so shrinking and regrowing a matrix restores them. The per-matrix widgets (Rows, Columns, cells, paste box) pass `persist_state="session"`: choosing another matrix stops drawing them, and without it the browser redraws them at
+    their defaults (1 × 1, blank) and the next run saves those over the matrix (`tests/test_matrix_ui.py` guards it; AppTest cannot see this one). Brackets are CSS on a keyed container using `currentColor`, so they follow the theme.
   - *Hand-offs are real or absent.* A button is offered only when the destination has an input that accepts the data (`tensor_coords` / `metric_i_j`, the circuits
     `ck_p_den`, `fit_csv_paste`, the discovery paste), found through the mode registry; a missing mode drops its button. The reverse direction (solver -> workbench)
     is one JSON payload applied before the page's widgets exist.

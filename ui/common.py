@@ -16,8 +16,9 @@ from sympy.parsing.sympy_parser import (
     implicit_multiplication_application,
     convert_xor,
 )
-from modules.templates import save_template, list_templates, load_template
+from modules.templates import delete_template, save_template, list_templates, load_template
 from modules.exporter import PlotSnapshot
+from ui.actions import flash
 from ui.progress import notice_interrupted, tracked_run
 
 
@@ -218,6 +219,26 @@ def live_parse_preview(expr_str: str, extra_symbols: list[str] | None = None) ->
         st.caption(f"⚠️ doesn't parse yet: {exc}")
 
 
+def _template_confirm_key(category: str) -> str:
+    return f"{category}_template_confirm"
+
+
+def _cb_template_ask(category: str, template_id: int) -> None:
+    st.session_state[_template_confirm_key(category)] = template_id
+
+
+def _cb_template_cancel(category: str) -> None:
+    st.session_state.pop(_template_confirm_key(category), None)
+
+
+def _cb_template_delete(category: str, template_id: int, name: str) -> None:
+    """Runs before the script reruns, so the selectbox key can be dropped here (it would otherwise still name the deleted template)."""
+    delete_template(template_id)
+    st.session_state.pop(_template_confirm_key(category), None)
+    st.session_state.pop(f"{category}_template_choice", None)
+    flash(f"Template '{name}' deleted", "🗑️")
+
+
 def render_template_bar(category: str, collect_fn):
     """A compact 'save current inputs as template' / 'load a saved
     template' bar, reusable across modes. `collect_fn()` returns
@@ -240,12 +261,26 @@ def render_template_bar(category: str, collect_fn):
             if options:
                 choice = st.selectbox("Load a saved template", list(options.keys()),
                                         key=f"{category}_template_choice")
-                if st.button("Load", key=f"{category}_template_load"):
-                    tpl = load_template(options[choice])
-                    if tpl is not None:
-                        for k, v in tpl.payload.items():
-                            st.session_state[k] = v
-                        st.rerun()
+                chosen_id = options[choice]
+                chosen_name = next(t.name for t in existing if t.id == chosen_id)
+                confirm_key = _template_confirm_key(category)
+                if st.session_state.get(confirm_key) not in (None, chosen_id):
+                    st.session_state.pop(confirm_key, None)       # picking another template cancels a pending delete
+                with st.container(horizontal=True):
+                    if st.button("Load", key=f"{category}_template_load"):
+                        tpl = load_template(chosen_id)
+                        if tpl is not None:
+                            for k, v in tpl.payload.items():
+                                st.session_state[k] = v
+                            st.rerun()
+                    st.button("Delete", key=f"{category}_template_delete", on_click=_cb_template_ask, args=(category, chosen_id),
+                              help="Remove this saved template. You will be asked to confirm.")
+                if st.session_state.get(confirm_key) == chosen_id:
+                    st.warning(f"Delete '{chosen_name}'? This cannot be undone.")
+                    with st.container(horizontal=True):
+                        st.button("Yes, delete", key=f"{category}_template_delete_yes", type="primary",
+                                  on_click=_cb_template_delete, args=(category, chosen_id, chosen_name))
+                        st.button("Cancel", key=f"{category}_template_delete_no", on_click=_cb_template_cancel, args=(category,))
             else:
                 st.caption("No saved templates yet.")
         with col2:

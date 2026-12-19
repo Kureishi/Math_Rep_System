@@ -204,7 +204,7 @@ Markdown, PDF, Python, or a Jupyter notebook.
   (by equation shape, not wording), and a **concept index**.
 
 **Sessions, data and access**
-- **History**, **templates**, **settings profiles** and the **variable workspace**.
+- **History**, **templates** (save, load, and delete with a confirmation), **settings profiles** and the **variable workspace**.
   **Project bundle** export/import moves everything between machines. A solved problem appears in the sidebar's **History** the moment it is solved (the page redraws once after
   the save, so the list is never a step behind), and each entry has a **✏️ rename** button: type a name (Enter or Save; up to 80 characters; an empty name goes back to the
   problem's domain). The name is what the sidebar, the Compare / Practice / Problem-set pickers and project bundles show; it is stored in a `title` column that an existing

@@ -256,6 +256,44 @@ def test_a_template_saves_and_restores_the_matrices():
     assert at.session_state["mx_matrices"]["A"][0][0] == "9" and at.text_input(key=f"mx_cell_A_{at.session_state['mx_ver']['A']}_0_0").value == "9"
 
 
+def _save_template(at: AppTest, name: str) -> None:
+    at.text_input(key="matrix_workbench_template_name").set_value(name).run()
+    at.button(key="matrix_workbench_template_save").click().run()
+    at.run()                                    # the choice list is built before the save runs, so it shows the new name one run later
+    assert not at.exception
+
+
+def _saved_names() -> set[str]:
+    return {t.name for t in templates_module.list_templates("matrix_workbench")}
+
+
+def test_a_saved_template_is_deleted_only_after_confirming():
+    at = open_workbench()
+    _save_template(at, "one")
+    _save_template(at, "two")
+    assert _saved_names() == {"one", "two"}
+    at.button(key="matrix_workbench_template_delete").click().run()
+    assert any("cannot be undone" in w.value for w in at.warning) and _saved_names() == {"one", "two"}, "asks first, deletes nothing yet"
+    at.button(key="matrix_workbench_template_delete_yes").click().run()
+    assert not at.exception and len(_saved_names()) == 1
+    assert not any("cannot be undone" in w.value for w in at.warning)
+    left = at.selectbox(key="matrix_workbench_template_choice").value
+    assert left is not None and left.split(" (")[0] in _saved_names(), "the list now offers only what is left"
+
+
+def test_cancelling_or_choosing_another_template_keeps_the_pending_delete_from_firing():
+    at = open_workbench()
+    _save_template(at, "one")
+    _save_template(at, "two")
+    at.button(key="matrix_workbench_template_delete").click().run()
+    at.button(key="matrix_workbench_template_delete_no").click().run()
+    assert _saved_names() == {"one", "two"} and not any("cannot be undone" in w.value for w in at.warning)
+    at.button(key="matrix_workbench_template_delete").click().run()
+    other = [o for o in at.selectbox(key="matrix_workbench_template_choice").options if o != at.selectbox(key="matrix_workbench_template_choice").value][0]
+    at.selectbox(key="matrix_workbench_template_choice").set_value(other).run()
+    assert not any("cannot be undone" in w.value for w in at.warning) and _saved_names() == {"one", "two"}
+
+
 # ------------------------------------------------------------------------------------------ hand-offs
 
 def eigen_result() -> AppTest:
