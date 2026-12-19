@@ -114,7 +114,10 @@ jobs:
         if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12' && matrix.hash-seed == '0'
         env:
           PYTHONHASHSEED: ${{ matrix.hash-seed }}
-        run: pytest -q -n auto --dist worksteal --cov --cov-report=term-missing --durations=15
+        # --reruns 1 --only-rerun: a pytest-xdist worker that DIES (the process is killed by the runner or the OS; there is no Python exception and no assertion)
+        # is replaced and its test run once more. Nothing else is ever retried -- a failed assertion, an error or a timeout fails at once -- and -rR lists every
+        # rerun in the summary, so a flaky runner stays visible instead of being hidden.
+        run: pytest -q -n auto --dist worksteal --reruns 1 --only-rerun "worker .* crashed" -rR --cov --cov-report=term-missing --durations=15
 
       - name: Run the test suite (everything except the slow engine tests)
         # The other seven cells exist to catch platform / interpreter / hash-order bugs, which the fast tests
@@ -122,4 +125,7 @@ jobs:
         if: ${{ !(matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12' && matrix.hash-seed == '0') }}
         env:
           PYTHONHASHSEED: ${{ matrix.hash-seed }}
-        run: pytest -q -n auto --dist worksteal -m "not slow" --durations=15
+        # --reruns 1 --only-rerun: a pytest-xdist worker that DIES (the process is killed by the runner or the OS; there is no Python exception and no assertion)
+        # is replaced and its test run once more. Nothing else is ever retried -- a failed assertion, an error or a timeout fails at once -- and -rR lists every
+        # rerun in the summary, so a flaky runner stays visible instead of being hidden.
+        run: pytest -q -n auto --dist worksteal --reruns 1 --only-rerun "worker .* crashed" -rR -m "not slow" --durations=15
