@@ -54,9 +54,14 @@ def test_the_wheel_installs_one_top_level_name_and_every_folder_of_it_is_a_packa
     assert PYPROJECT["tool"]["setuptools"]["package-data"] == {"math_rep.ui": ["streamlit_config.toml"]}
 
 
-def test_the_only_python_file_beside_the_package_is_the_app_shim():
-    assert sorted(p.name for p in ROOT.glob("*.py")) == ["app.py"]
-    shim = (ROOT / "app.py").read_text(encoding="utf-8")
+def test_nothing_from_the_old_top_level_layout_is_left_beside_the_package():
+    """Before 0.1 the code sat in top-level modules/, ui/, app.py, cli.py, config.py and api_server.py. Applying the new layout over an old clone adds math_rep/ but
+    does not remove those, and a stale copy next to the package is imported by mistake and installed into site-packages next to math_rep."""
+    old_files = {"api_server.py", "cli.py", "config.py", "math_rep_launcher.py"}
+    old_folders = {"modules", "ui"}
+    stale = sorted([f for f in old_files if (ROOT / f).exists()] + [d + "/" for d in old_folders if (ROOT / d).exists()])
+    assert not stale, ("left over from the old layout, now inside math_rep/ -- delete them (git rm -r " + " ".join(stale) + "): " + ", ".join(stale))
+    shim = (ROOT / "app.py").read_text(encoding="utf-8")                      # the one file that stays at the top, as a two-line launcher
     assert 'runpy.run_module("math_rep.app"' in shim
 
 
