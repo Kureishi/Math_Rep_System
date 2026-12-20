@@ -6,12 +6,12 @@ import json
 import plotly.graph_objects as go
 import pytest
 
-from modules import answer_card as ac
-from modules import proof_card as pc
-from modules import report_export as rx
-from modules.report_content import PRESETS, SECTION_IDS, build_sections, figure_caption
-from modules.report_theme import THEME_SECTIONS, THEMES, apply_theme
-from modules.quantum_common import CheckList
+from math_rep.modules import answer_card as ac
+from math_rep.modules import proof_card as pc
+from math_rep.modules import report_export as rx
+from math_rep.modules.report_content import PRESETS, SECTION_IDS, build_sections, figure_caption
+from math_rep.modules.report_theme import THEME_SECTIONS, THEMES, apply_theme
+from math_rep.modules.quantum_common import CheckList
 from tests.report_helpers import kinematics_ctx, snapshot
 
 

@@ -3,11 +3,11 @@ import numpy as np
 import pytest
 import sympy as sp
 
-from modules import matrix_catalog  # noqa: F401
-from modules import matrix_arrays as ma
-from modules.matrix_core import from_numpy, to_numpy
-from modules.matrix_expr import evaluate_expression, names_used, parse_expression
-from modules.matrix_framework import MatrixOpError
+from math_rep.modules import matrix_catalog  # noqa: F401
+from math_rep.modules import matrix_arrays as ma
+from math_rep.modules.matrix_core import from_numpy, to_numpy
+from math_rep.modules.matrix_expr import evaluate_expression, names_used, parse_expression
+from math_rep.modules.matrix_framework import MatrixOpError
 
 M = sp.Matrix
 

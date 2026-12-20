@@ -3,8 +3,8 @@ import numpy as np
 import pytest
 import sympy as sp
 
-from modules import matrix_core as mc
-from modules import matrix_steps as steps
+from math_rep.modules import matrix_core as mc
+from math_rep.modules import matrix_steps as steps
 
 M = sp.Matrix
 

@@ -4,8 +4,8 @@ import math
 import numpy as np
 import pytest
 
-from modules import dynamics as dy
-from modules import gpu
+from math_rep.modules import dynamics as dy
+from math_rep.modules import gpu
 
 
 def labels(run, passed=None):

@@ -5,19 +5,19 @@ import numpy as np
 import pytest
 from streamlit.testing.v1 import AppTest
 
-import modules.chains as chains_module
-import modules.history as history_module
-import modules.settings_profiles as profiles_module
-import modules.templates as templates_module
-from modules import band_kp as kp
-from modules import band_plots as plots
-from modules import band_tb as bt
-from modules import band_topology as tp
-from modules import palette
-from modules import router as rt
-from modules.command_palette import MODE_LABELS
+import math_rep.modules.chains as chains_module
+import math_rep.modules.history as history_module
+import math_rep.modules.settings_profiles as profiles_module
+import math_rep.modules.templates as templates_module
+from math_rep.modules import band_kp as kp
+from math_rep.modules import band_plots as plots
+from math_rep.modules import band_tb as bt
+from math_rep.modules import band_topology as tp
+from math_rep.modules import palette
+from math_rep.modules import router as rt
+from math_rep.modules.command_palette import MODE_LABELS
 
-APP_PATH = str(Path(__file__).resolve().parent.parent / "app.py")
+APP_PATH = str(Path(__file__).resolve().parent.parent / "math_rep" / "app.py")
 BAND = "🌐 Band structure & topology"
 
 
@@ -54,7 +54,7 @@ def test_requests_route_to_the_band_mode(query):
 
 
 def test_the_mode_is_registered():
-    from modules.mode_registry import REGISTRY
+    from math_rep.modules.mode_registry import REGISTRY
     spec = next(s for s in REGISTRY.specs if s.label == BAND)
     assert BAND in MODE_LABELS and spec.group == "Science" and not spec.needs_client
 

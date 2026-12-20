@@ -1,5 +1,5 @@
-from modules.equation_engine import build_model
-from modules.dependency_graph import build_dependency_graph
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.dependency_graph import build_dependency_graph
 
 
 def _kinematics_two_eq_model():

@@ -1,6 +1,6 @@
-from modules.equation_engine import build_model
-from modules.plausibility import check_plausibility
-from modules.verifier import verify
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.plausibility import check_plausibility
+from math_rep.modules.verifier import verify
 
 
 def _kinematics_model(accel_unit="m/s^2"):

@@ -4,7 +4,7 @@ import math
 import numpy as np
 import pytest
 
-from modules import discover as dc
+from math_rep.modules import discover as dc
 
 
 def coef_of(result, state, term):

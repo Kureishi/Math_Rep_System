@@ -1,6 +1,6 @@
 import pytest
 
-from modules.units_checker import parse_unit, dimension_of, dims_equivalent, UnitParseError
+from math_rep.modules.units_checker import parse_unit, dimension_of, dims_equivalent, UnitParseError
 
 
 def test_simple_unit_parses():

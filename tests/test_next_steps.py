@@ -5,12 +5,12 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from modules import mcmc
-from modules import next_steps as ns
-from modules.equation_engine import build_model
-from modules.mode_registry import REGISTRY
-from modules.problem_library import LIBRARY
-from modules.solve_compare import deterministic_report
+from math_rep.modules import mcmc
+from math_rep.modules import next_steps as ns
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.mode_registry import REGISTRY
+from math_rep.modules.problem_library import LIBRARY
+from math_rep.modules.solve_compare import deterministic_report
 
 TEXT, RAW = LIBRARY["Constant acceleration (kinematics)"]
 

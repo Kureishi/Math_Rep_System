@@ -1,5 +1,5 @@
-from modules.equation_engine import build_model
-from modules.worksheet import generate_worksheet_problems, generate_targeted_worksheet_problems
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.worksheet import generate_worksheet_problems, generate_targeted_worksheet_problems
 
 
 def _kinematics_model():

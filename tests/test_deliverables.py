@@ -5,25 +5,25 @@ import threading
 
 import pytest
 
-import modules.chains as chains_module
-import modules.history as history
-from config import APP_VERSION, Settings
-from modules import provenance
-from modules import session_extras as se
-from modules.answer_copy import copy_forms, monte_carlo_copy_forms
-from modules.equation_engine import build_model
-from modules.followup import FollowupAnswer
-from modules.monte_carlo import MonteCarloResult
-from modules.project_bundle import export_bundle, import_bundle
-from modules.report_content import TutorItem
-from modules.solver import compute_steps
-from modules.tutor_mode import AnswerCheckResult
-from modules.verifier import verify
+import math_rep.modules.chains as chains_module
+import math_rep.modules.history as history
+from math_rep.config import APP_VERSION, Settings
+from math_rep.modules import provenance
+from math_rep.modules import session_extras as se
+from math_rep.modules.answer_copy import copy_forms, monte_carlo_copy_forms
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.followup import FollowupAnswer
+from math_rep.modules.monte_carlo import MonteCarloResult
+from math_rep.modules.project_bundle import export_bundle, import_bundle
+from math_rep.modules.report_content import TutorItem
+from math_rep.modules.solver import compute_steps
+from math_rep.modules.tutor_mode import AnswerCheckResult
+from math_rep.modules.verifier import verify
 from tests.conftest import FakeClient, KINEMATICS_TWO_TARGET_JSON
 from tests.report_helpers import full_extras, kinematics_ctx, snapshot
 from tests.test_interactive_elements import _share_tab, button, keys, save_kinematics_to_history, solved_app
 from tests.test_ui_smoke import _app, _exceptions, _seed_solved_kinematics, isolated_data  # noqa: F401
-from ui import exports
+from math_rep.ui import exports
 
 
 # ------------------------------------------------------------------ provenance
@@ -442,13 +442,13 @@ def test_the_tutor_transcript_is_saved_and_comes_back_after_reopening():
 
 
 def test_how_a_problem_was_solved_is_stored_with_it_and_restored(db):
-    from ui import view_state
+    from math_rep.ui import view_state
     hid = _record()
     prov = provenance.capture(Settings(reasoning_model="solver-model"))
 
     def script():
         import streamlit as st
-        from ui import view_state as vs
+        from math_rep.ui import view_state as vs
         if st.session_state.get("go") == "fresh":
             vs.start_fresh(st.session_state["hid"], st.session_state["prov"])
             st.session_state["go"] = ""

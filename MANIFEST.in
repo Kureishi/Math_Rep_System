@@ -2,6 +2,7 @@
 include README.md ARCHITECTURE.md PUBLISHING.md
 include requirements*.txt
 include .streamlit/config.toml
+include app.py
 include plugins/README.md plugins/_example_mode.py
 recursive-include tests *.py
 recursive-include scripts *.py

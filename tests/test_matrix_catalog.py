@@ -4,9 +4,9 @@ import numpy as np
 import pytest
 import sympy as sp
 
-from modules import matrix_catalog
-from modules.matrix_core import from_numpy
-from modules.matrix_framework import CATEGORIES, OPERATIONS, MatrixOpError, by_category, run_operation
+from math_rep.modules import matrix_catalog
+from math_rep.modules.matrix_core import from_numpy
+from math_rep.modules.matrix_framework import CATEGORIES, OPERATIONS, MatrixOpError, by_category, run_operation
 
 M = sp.Matrix
 x, y, t, mu = sp.symbols("x y t mu")
@@ -71,7 +71,7 @@ def test_the_catalogue_is_grouped_into_the_declared_categories_without_duplicate
 def test_importing_the_catalogue_registers_everything_from_a_cold_start():
     import subprocess
     import sys
-    out = subprocess.run([sys.executable, "-c", "import modules.matrix_catalog as c; print(len(c.OPERATIONS))"], capture_output=True, text=True, timeout=120)
+    out = subprocess.run([sys.executable, "-c", "import math_rep.modules.matrix_catalog as c; print(len(c.OPERATIONS))"], capture_output=True, text=True, timeout=120)
     assert out.returncode == 0 and int(out.stdout.strip()) == len(matrix_catalog.OPERATIONS)
 
 

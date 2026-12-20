@@ -4,9 +4,9 @@ import warnings
 import numpy as np
 import pytest
 
-from modules import mcmc
-from modules import mcmc_plots as mp
-from modules.mcmc import McmcError, Prior
+from math_rep.modules import mcmc
+from math_rep.modules import mcmc_plots as mp
+from math_rep.modules.mcmc import McmcError, Prior
 
 
 @pytest.fixture(scope="module")

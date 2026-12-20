@@ -4,7 +4,7 @@ import math
 import numpy as np
 import pytest
 
-from modules import sm_partition as sp_
+from math_rep.modules import sm_partition as sp_
 
 KT = np.geomspace(0.05, 20, 60)
 

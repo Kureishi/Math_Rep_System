@@ -1,6 +1,6 @@
 import pytest
 
-from modules.verifier import VerificationReport, _infer_category
+from math_rep.modules.verifier import VerificationReport, _infer_category
 
 
 def test_infer_category_matches_known_labels():

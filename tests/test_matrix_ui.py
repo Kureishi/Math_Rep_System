@@ -10,14 +10,14 @@ import pytest
 import sympy as sp
 from streamlit.testing.v1 import AppTest
 
-import modules.chains as chains_module
-import modules.history as history_module
-import modules.settings_profiles as profiles_module
-import modules.templates as templates_module
-from modules import matrix_links as ml
-from modules.command_palette import MODE_LABELS
+import math_rep.modules.chains as chains_module
+import math_rep.modules.history as history_module
+import math_rep.modules.settings_profiles as profiles_module
+import math_rep.modules.templates as templates_module
+from math_rep.modules import matrix_links as ml
+from math_rep.modules.command_palette import MODE_LABELS
 
-APP_PATH = str(Path(__file__).resolve().parent.parent / "app.py")
+APP_PATH = str(Path(__file__).resolve().parent.parent / "math_rep" / "app.py")
 LABEL = "🔢 Matrix workbench"
 TIMEOUT = 240
 
@@ -349,7 +349,7 @@ def test_per_matrix_widgets_keep_their_value_when_another_matrix_is_chosen():
     """
     import ast
 
-    source = (Path(__file__).resolve().parent.parent / "ui" / "matrix_inputs.py").read_text(encoding="utf-8")
+    source = (Path(__file__).resolve().parent.parent / "math_rep" / "ui" / "matrix_inputs.py").read_text(encoding="utf-8")
     checked = 0
     for node in ast.walk(ast.parse(source)):
         if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in ("number_input", "text_input", "text_area")):

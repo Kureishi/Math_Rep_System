@@ -26,18 +26,18 @@ import numpy as np
 import pytest
 from streamlit.testing.v1 import AppTest
 
-import modules.chains as chains_module
-import modules.history as history_module
-import modules.settings_profiles as profiles_module
-import modules.templates as templates_module
-from modules.command_palette import MODE_LABELS
-from modules.curve_fitting import FitResult
-from modules.equation_engine import build_model
-from modules.solver import compute_steps
-from modules.verifier import verify
+import math_rep.modules.chains as chains_module
+import math_rep.modules.history as history_module
+import math_rep.modules.settings_profiles as profiles_module
+import math_rep.modules.templates as templates_module
+from math_rep.modules.command_palette import MODE_LABELS
+from math_rep.modules.curve_fitting import FitResult
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.solver import compute_steps
+from math_rep.modules.verifier import verify
 from tests.conftest import FakeClient, KINEMATICS_TWO_TARGET_JSON
 
-APP_PATH = str(__import__("pathlib").Path(__file__).resolve().parent.parent / "app.py")
+APP_PATH = str(__import__("pathlib").Path(__file__).resolve().parent.parent / "math_rep" / "app.py")
 TIMEOUT = 120
 
 
@@ -57,7 +57,7 @@ def gif_stub(monkeypatch):
     arguments, the result reaches the download button, nothing raises -- and rendering 40 matplotlib frames to find
     that out costs 5-15 seconds a test. The renderers themselves are exercised for real (frame counts, valid GIF
     bytes) in test_gif_export.py and test_time_plots*.py, with the same arguments.
-    Usage: calls = gif_stub("ui.results.summary", "snapshot_motion_diagram_gif"); ...; (_, args, kwargs), = calls"""
+    Usage: calls = gif_stub("math_rep.ui.results.summary", "snapshot_motion_diagram_gif"); ...; (_, args, kwargs), = calls"""
     def install(module: str, name: str) -> list:
         calls: list = []
 
@@ -123,12 +123,12 @@ def test_best_fit_ranking_skips_a_family_without_r_squared(monkeypatch):
     sorted on r_squared and formatted it with :.5f, so ONE result breaking
     that promise would take the whole page down with a TypeError. Such a
     result is now dropped before ranking; the genuine fits still show."""
-    from modules.curve_fitting import fit_curve
+    from math_rep.modules.curve_fitting import fit_curve
     good = fit_curve([1.0, 2.0, 3.0, 4.0], [2.1, 3.9, 6.2, 7.8], "linear")
     assert good.error is None and good.r_squared is not None        # a real fit, not a stand-in
     failed = FitResult(family="power", expr=None, param_values={}, r_squared=None, rmse=None,
                        residuals=[], error="needs positive data")
-    import ui.curve_fitting as curve_fitting_ui
+    import math_rep.ui.curve_fitting as curve_fitting_ui
     monkeypatch.setattr(curve_fitting_ui, "best_fit", lambda xs, ys: {"power": failed, "linear": good})
 
     at = _app()
@@ -197,9 +197,9 @@ def _ode_script(which):
     """Renders the ODE results section on its own (no LLM or verification
     pipeline needed) for one of the models in tests/test_ode_trajectories."""
     import streamlit as st
-    from modules.workspace import Workspace
-    from ui.results.solutions import render_ode_solution
-    from ui.results.time_views import render_ode_time_views
+    from math_rep.modules.workspace import Workspace
+    from math_rep.ui.results.solutions import render_ode_solution
+    from math_rep.ui.results.time_views import render_ode_time_views
     import tests.test_ode_trajectories as models
     import tests.test_time_uncertainty as fan_models
 
@@ -435,7 +435,7 @@ def test_fan_controls_change_what_is_drawn_and_the_fan_can_go_in_the_report():
 
 
 def test_morph_controls_range_errors_and_gif_wiring(gif_stub):
-    calls = gif_stub("ui.results.time_views", "snapshot_parameter_morph_gif")
+    calls = gif_stub("math_rep.ui.results.time_views", "snapshot_parameter_morph_gif")
     at = _ode_page("decay")
     morph = _chart(at, "N(0) =")                                           # the first parameter alphabetically is the initial value
     assert len(morph["frames"]) == 40
@@ -471,10 +471,10 @@ def test_morph_reports_where_a_solution_starts_to_oscillate():
 
 def _map_script(which):
     import streamlit as st
-    from modules.equation_engine import build_model
-    from modules.workspace import Workspace
-    from ui.results.solutions import render_recurrence_solution
-    from ui.results.time_views import render_map_views
+    from math_rep.modules.equation_engine import build_model
+    from math_rep.modules.workspace import Workspace
+    from math_rep.ui.results.solutions import render_recurrence_solution
+    from math_rep.ui.results.time_views import render_map_views
 
     for key, default in [("plot_snapshots", {}), ("pdf_bytes", None), ("problem_text", "")]:
         st.session_state.setdefault(key, default)
@@ -527,7 +527,7 @@ def test_logistic_map_gets_a_bifurcation_diagram_and_a_cobweb_despite_having_no_
 
 
 def test_bifurcation_controls_report_and_cobweb_gif_wiring(gif_stub):
-    calls = gif_stub("ui.results.time_views", "snapshot_cobweb_gif")
+    calls = gif_stub("math_rep.ui.results.time_views", "snapshot_cobweb_gif")
     at = _map_page("logistic")
     _set(at, "number_input", "bif_lo_a_r", 2.5)
     _set(at, "number_input", "bif_hi_a_r", 3.4)
@@ -587,7 +587,7 @@ def _pde_page():
 
 
 def test_heat_solution_is_shown_as_a_profile_with_the_whole_evolution_beneath(gif_stub):
-    calls = gif_stub("ui.pde", "snapshot_space_time_gif")
+    calls = gif_stub("math_rep.ui.pde", "snapshot_space_time_gif")
     at = _pde_page()
     _set(at, "text_input", "heat_ic", "x*(1-x)")
     _click(at, "heat_button")
@@ -651,7 +651,7 @@ def test_dependency_graph_can_be_replayed_in_solve_order():
 def test_gif_buttons_on_the_kinematics_page(gif_stub):
     """The solve-order GIF is only three frames, so it is rendered for real -- one genuine end-to-end click through
     gif_download_button. The motion GIF is 40 frames, so it is stubbed and checked for what it is HANDED."""
-    motion_calls = gif_stub("ui.results.summary", "snapshot_motion_diagram_gif")
+    motion_calls = gif_stub("math_rep.ui.results.summary", "snapshot_motion_diagram_gif")
     at = _app()
     _seed_solved_kinematics(at)
     at.run()
@@ -668,8 +668,8 @@ def test_gif_buttons_on_the_kinematics_page(gif_stub):
 
 
 def _two_step_chain():
-    import modules.chains as chains_module
-    from modules.chains import InputBinding
+    import math_rep.modules.chains as chains_module
+    from math_rep.modules.chains import InputBinding
     from tests.test_chains import _downstream_model, _kinematics_model
     cid = chains_module.create_chain("kinematics")
     chains_module.add_step(cid, "car accelerates", _kinematics_model(), "a")
@@ -689,7 +689,7 @@ def _chains_page(cid):
 
 
 def test_chain_page_shows_the_value_flow_between_steps(gif_stub):
-    calls = gif_stub("ui.chains", "snapshot_chain_flow_gif")
+    calls = gif_stub("math_rep.ui.chains", "snapshot_chain_flow_gif")
     cid = _two_step_chain()
     at = _chains_page(cid)
     assert "🌊 Value flow through the chain" in _expander_labels(at)
@@ -708,7 +708,7 @@ def test_chain_page_shows_the_value_flow_between_steps(gif_stub):
 
 
 def test_a_one_step_chain_has_no_value_flow():
-    import modules.chains as chains_module
+    import math_rep.modules.chains as chains_module
     from tests.test_chains import _kinematics_model
     cid = chains_module.create_chain("solo")
     chains_module.add_step(cid, "car accelerates", _kinematics_model(), "a")
@@ -761,14 +761,14 @@ def test_an_unrelated_widget_does_not_rebuild_what_it_has_nothing_to_do_with(mon
     """Streamlit re-runs the whole script on every widget change. Moving the fan's sample slider used to rebuild the
     phase portrait, the flow animation, the linked view and the error plot and re-solve the ODE (about 2 s). Now only
     the fan -- whose input actually changed -- is rebuilt, and a control that feeds one figure rebuilds only that one."""
-    solve = _counting(monkeypatch, "ui.results.solutions", "solve_ode")
-    symbolic_solve = _counting(monkeypatch, "ui.results.time_views", "solve_ode")
-    portrait = _counting(monkeypatch, "ui.results.solutions", "build_phase_portrait")
-    trail = _counting(monkeypatch, "ui.results.solutions", "build_phase_trail_animation")
-    linked = _counting(monkeypatch, "ui.results.solutions", "build_time_linked_view")
-    error = _counting(monkeypatch, "ui.results.solutions", "build_ode_error_plot")
-    fan = _counting(monkeypatch, "ui.results.time_views", "build_uncertainty_fan")
-    morph = _counting(monkeypatch, "ui.results.time_views", "build_parameter_morph")
+    solve = _counting(monkeypatch, "math_rep.ui.results.solutions", "solve_ode")
+    symbolic_solve = _counting(monkeypatch, "math_rep.ui.results.time_views", "solve_ode")
+    portrait = _counting(monkeypatch, "math_rep.ui.results.solutions", "build_phase_portrait")
+    trail = _counting(monkeypatch, "math_rep.ui.results.solutions", "build_phase_trail_animation")
+    linked = _counting(monkeypatch, "math_rep.ui.results.solutions", "build_time_linked_view")
+    error = _counting(monkeypatch, "math_rep.ui.results.solutions", "build_ode_error_plot")
+    fan = _counting(monkeypatch, "math_rep.ui.results.time_views", "build_uncertainty_fan")
+    morph = _counting(monkeypatch, "math_rep.ui.results.time_views", "build_parameter_morph")
 
     at = _ode_page("spiral")
     built = lambda: (len(solve), len(symbolic_solve), len(portrait), len(trail), len(linked), len(error), len(fan), len(morph))
@@ -792,8 +792,8 @@ def test_changing_the_model_re_solves_instead_of_showing_the_old_solution():
 
     def script():
         import streamlit as st
-        from modules.workspace import Workspace
-        from ui.results.solutions import render_ode_solution
+        from math_rep.modules.workspace import Workspace
+        from math_rep.ui.results.solutions import render_ode_solution
         import tests.test_ode_trajectories as models
 
         for key, default in [("plot_snapshots", {}), ("pdf_bytes", None), ("problem_text", "")]:

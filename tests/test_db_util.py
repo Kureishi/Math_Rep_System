@@ -10,11 +10,11 @@ import warnings
 
 import pytest
 
-import modules.chains as chains
-import modules.history as history
-import modules.settings_profiles as profiles
-import modules.templates as templates
-from modules.db_util import ClosingConnection
+import math_rep.modules.chains as chains
+import math_rep.modules.history as history
+import math_rep.modules.settings_profiles as profiles
+import math_rep.modules.templates as templates
+from math_rep.modules.db_util import ClosingConnection
 
 MODULES = [history, chains, templates, profiles]
 

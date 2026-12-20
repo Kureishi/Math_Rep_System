@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from modules.self_consistency import run_self_consistency_check, numeric_answer_spread
+from math_rep.modules.self_consistency import run_self_consistency_check, numeric_answer_spread
 
 
 def _kinematics_payload():

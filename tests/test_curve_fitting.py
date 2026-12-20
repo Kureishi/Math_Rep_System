@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 import sympy as sp
 
-from modules.curve_fitting import (
+from math_rep.modules.curve_fitting import (
     fit_curve, fit_linear, fit_polynomial, fit_exponential, fit_power,
     fit_logarithmic, fit_custom, parse_xy_csv, best_fit, BUILTIN_FAMILIES,
 )

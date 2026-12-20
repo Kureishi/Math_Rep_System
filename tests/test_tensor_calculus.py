@@ -3,7 +3,7 @@
 derivative, index raising/lowering)."""
 import sympy as sp
 
-from modules.tensor_calculus import (
+from math_rep.modules.tensor_calculus import (
     analyze_metric, nonzero_christoffel_symbols, covariant_derivative_of_vector,
     lower_index, raise_index,
 )

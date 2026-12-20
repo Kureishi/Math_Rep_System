@@ -1,6 +1,6 @@
 """Tests for modules/unit_conversion.py's preferred_conversion() --
 the global unit-system preference feature."""
-from modules.unit_conversion import preferred_conversion
+from math_rep.modules.unit_conversion import preferred_conversion
 
 
 def test_si_value_gets_imperial_suggestion():

@@ -4,7 +4,7 @@ import math
 import numpy as np
 import pytest
 
-from modules import sm_meanfield as mf
+from math_rep.modules import sm_meanfield as mf
 
 
 def test_all_internal_cross_checks_pass():
@@ -98,7 +98,7 @@ def test_onsager_specific_heat_log_divergence_coefficient():
 
 def test_exact_2d_energy_matches_an_enumerated_lattice_at_high_temperature():
     """Large-T expansion: u = -2 J^2/T ... check the exact formula against the 4x4 lattice, whose finite size matters little at T = 8."""
-    from modules.sm_lattice import exact_ising_enumeration
+    from math_rep.modules.sm_lattice import exact_ising_enumeration
     assert mf.onsager_energy(8.0) == pytest.approx(exact_ising_enumeration(4, 8.0).e, abs=5e-3)
 
 

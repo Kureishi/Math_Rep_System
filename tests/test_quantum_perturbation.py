@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 import sympy as sp
 
-from modules.quantum_perturbation import (
+from math_rep.modules.quantum_perturbation import (
     compare_with_exact, matrix_perturbation, oscillator_perturbation, oscillator_position_matrix, perturbation_levels,
     polynomial_perturbation, suggest_lambda_max, verify_series,
 )

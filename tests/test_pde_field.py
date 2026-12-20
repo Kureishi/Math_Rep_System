@@ -3,9 +3,9 @@ import numpy as np
 import pytest
 import sympy as sp
 
-import modules.pde_field as pf
-from modules.pde_field import evaluate_field
-from modules.pde_utils import solve_heat_equation_dirichlet
+import math_rep.modules.pde_field as pf
+from math_rep.modules.pde_field import evaluate_field
+from math_rep.modules.pde_utils import solve_heat_equation_dirichlet
 
 x = sp.Symbol("x", positive=True)
 t = sp.Symbol("t", positive=True)

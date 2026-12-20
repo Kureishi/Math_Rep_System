@@ -3,12 +3,12 @@ import numpy as np
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from modules import plotter
-from modules.latex_text import axis_label, ratio_unit, unit_of, with_unit
+from math_rep.modules import plotter
+from math_rep.modules.latex_text import axis_label, ratio_unit, unit_of, with_unit
 
 
 def _model():
-    from modules.equation_engine import build_model
+    from math_rep.modules.equation_engine import build_model
     return build_model({
         "problem_domain": "geometry", "problem_type": "algebraic",
         "variables": [{"symbol": "L", "meaning": "length", "known_value": "12.4", "unit": "m", "uncertainty": "0.2"},
@@ -57,14 +57,14 @@ def test_sweep_tornado_and_heatmap_titles_carry_units():
 
 def _error_page():
     from tests.test_units_everywhere import _model
-    from ui.results.steps import render_analytic_error
+    from math_rep.ui.results.steps import render_analytic_error
     model = _model()
     render_analytic_error(model, [v for v in model.variables if v.known_value is not None], "A")
 
 
 def _interval_page():
     from tests.test_units_everywhere import _model
-    from ui.results.steps import render_interval_bounds
+    from math_rep.ui.results.steps import render_interval_bounds
     model = _model()
     render_interval_bounds(model, [v for v in model.variables if v.known_value is not None], "A")
 

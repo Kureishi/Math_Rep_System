@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from modules import command_palette, health, mode_registry as mr
-from modules.mode_spec import ModeSpec
+from math_rep.modules import command_palette, health, mode_registry as mr
+from math_rep.modules.mode_spec import ModeSpec
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -27,7 +27,7 @@ def pkg(tmp_path, monkeypatch):
 
 def spec_file(folder: Path, filename: str, label: str, order: int = 100, keywords="()", extra=""):
     (folder / filename).write_text(textwrap.dedent(f'''
-        from modules.mode_spec import ModeSpec
+        from math_rep.modules.mode_spec import ModeSpec
         MODE = ModeSpec(label={label!r}, keywords={keywords}, module="ui.discover", function="render_discover_tab", order={order}){extra}
     '''), encoding="utf-8")
 
@@ -54,7 +54,7 @@ def test_exactly_one_mode_is_the_default_page_with_no_module():
 
 
 def test_the_sidebar_palette_and_dispatch_are_all_derived_from_the_same_declarations():
-    import ui
+    from math_rep import ui
     assert command_palette.MODE_LABELS == mr.REGISTRY.labels
     assert [e.mode for e in command_palette._ENTRIES] == mr.REGISTRY.labels
     assert list(ui.PAGE_TARGETS) == [s.label for s in mr.REGISTRY.specs if s.module]
@@ -62,7 +62,7 @@ def test_the_sidebar_palette_and_dispatch_are_all_derived_from_the_same_declarat
 
 
 def test_every_builtin_mode_has_its_own_file_declaring_exactly_that_mode():
-    files = sorted(p for p in (ROOT / "modules" / "modes").glob("*.py") if not p.name.startswith("_"))
+    files = sorted(p for p in (ROOT / "math_rep" / "modules" / "modes").glob("*.py") if not p.name.startswith("_"))
     assert len(files) == len([s for s in mr.REGISTRY.specs if s.label not in mr.REGISTRY.plugin_labels])
 
 
@@ -94,7 +94,7 @@ def test_modes_are_ordered_by_their_order_then_label_whatever_the_file_names(pkg
 def test_one_file_can_declare_several_modes(pkg):
     name, folder = pkg
     (folder / "many.py").write_text(textwrap.dedent('''
-        from modules.mode_spec import ModeSpec
+        from math_rep.modules.mode_spec import ModeSpec
         MODES = [ModeSpec(label="One", module="ui.discover", function="render_discover_tab", order=1),
                  ModeSpec(label="Two", module="ui.discover", function="render_discover_tab", order=2)]
     '''), encoding="utf-8")
@@ -142,7 +142,7 @@ def test_a_file_that_declares_no_mode_is_reported(pkg):
 ])
 def test_an_invalid_declaration_is_rejected_with_the_reason(pkg, snippet, message):
     name, folder = pkg
-    (folder / "bad.py").write_text(f"from modules.mode_spec import ModeSpec\nMODE = {snippet}\n", encoding="utf-8")
+    (folder / "bad.py").write_text(f"from math_rep.modules.mode_spec import ModeSpec\nMODE = {snippet}\n", encoding="utf-8")
     reg = mr.discover(name, None)
     assert reg.labels == [] and any(message in e for e in reg.errors)
 
@@ -174,7 +174,7 @@ def plugin_dir(tmp_path):
 
 def write_plugin(folder: Path, stem: str, label: str, function="page", defines=True, order=7000):
     body = f'''
-        from modules.mode_spec import ModeSpec
+        from math_rep.modules.mode_spec import ModeSpec
         MODE = ModeSpec(label={label!r}, keywords=("plug",), module="plugins.{stem}", function={function!r}, order={order})
         {"def page(): return 'ok'" if defines else ""}
     '''
@@ -184,7 +184,7 @@ def write_plugin(folder: Path, stem: str, label: str, function="page", defines=T
 def test_a_plugin_with_its_own_page_function_is_discovered_and_importable_by_name(plugin_dir):
     import importlib
     write_plugin(plugin_dir, "plug_one", "🔌 One")
-    reg = mr.discover("modules.modes", plugin_dir)
+    reg = mr.discover("math_rep.modules.modes", plugin_dir)
     assert "🔌 One" in reg.labels and reg.plugin_labels == ["🔌 One"] and reg.errors == []
     assert importlib.import_module("plugins.plug_one").page() == "ok"
     assert reg.labels.index("🔌 One") == len(reg.labels) - 1                          # plugins come after the built-ins
@@ -192,43 +192,43 @@ def test_a_plugin_with_its_own_page_function_is_discovered_and_importable_by_nam
 
 def test_a_plugin_cannot_replace_a_builtin_mode(plugin_dir):
     write_plugin(plugin_dir, "plug_clash", "🧭 Discover equations")
-    reg = mr.discover("modules.modes", plugin_dir)
+    reg = mr.discover("math_rep.modules.modes", plugin_dir)
     assert reg.plugin_labels == [] and reg.spec("🧭 Discover equations").module == "ui.discover"
     assert any("already used by" in e for e in reg.errors)
 
 
 def test_a_plugin_naming_a_function_it_does_not_define_is_rejected(plugin_dir):
     write_plugin(plugin_dir, "plug_nofunc", "🔌 Missing", function="render_it", defines=False)
-    reg = mr.discover("modules.modes", plugin_dir)
+    reg = mr.discover("math_rep.modules.modes", plugin_dir)
     assert "🔌 Missing" not in reg.labels and any("does not exist" in e for e in reg.errors)
 
 
 def test_a_broken_plugin_never_stops_the_app_or_the_other_plugins(plugin_dir):
     (plugin_dir / "plug_bad.py").write_text("import not_a_real_module_xyz\n", encoding="utf-8")
     write_plugin(plugin_dir, "plug_good", "🔌 Good")
-    reg = mr.discover("modules.modes", plugin_dir)
+    reg = mr.discover("math_rep.modules.modes", plugin_dir)
     assert "🔌 Good" in reg.labels and any("plug_bad.py" in e and "ModuleNotFoundError" in e for e in reg.errors)
     assert len(reg.specs) >= 25
 
 
 def test_underscore_plugins_and_a_missing_plugin_folder_are_fine(plugin_dir, tmp_path):
     write_plugin(plugin_dir, "_hidden", "Hidden")
-    assert "Hidden" not in mr.discover("modules.modes", plugin_dir).labels
-    assert mr.discover("modules.modes", tmp_path / "nope").errors == []
+    assert "Hidden" not in mr.discover("math_rep.modules.modes", plugin_dir).labels
+    assert mr.discover("math_rep.modules.modes", tmp_path / "nope").errors == []
 
 
 def test_the_shipped_example_plugin_works_once_copied(plugin_dir):
     import importlib
     text = (ROOT / "plugins" / "_example_mode.py").read_text(encoding="utf-8")
     (plugin_dir / "plug_example.py").write_text(text.replace("plugins.my_mode", "plugins.plug_example"), encoding="utf-8")
-    reg = mr.discover("modules.modes", plugin_dir)
+    reg = mr.discover("math_rep.modules.modes", plugin_dir)
     assert reg.errors == [] and "👋 Hello plugin" in reg.labels
     assert callable(importlib.import_module("plugins.plug_example").render_hello_tab)
 
 
 def test_a_plugin_is_findable_by_the_palette_logic(plugin_dir):
     write_plugin(plugin_dir, "plug_find", "🔌 Findable")
-    reg = mr.discover("modules.modes", plugin_dir)
+    reg = mr.discover("math_rep.modules.modes", plugin_dir)
     assert "plug" in reg.spec("🔌 Findable").keywords
 
 

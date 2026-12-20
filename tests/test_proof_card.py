@@ -3,10 +3,10 @@ import json
 
 import pytest
 
-from modules import proof_card as pc
-from modules.equation_engine import build_model
-from modules.solve_compare import deterministic_report
-from modules.verifier import CheckResult, VerificationReport
+from math_rep.modules import proof_card as pc
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.solve_compare import deterministic_report
+from math_rep.modules.verifier import CheckResult, VerificationReport
 from tests.conftest import KINEMATICS_BUGGY_JSON, KINEMATICS_TWO_TARGET_JSON
 
 
@@ -157,7 +157,7 @@ def test_bad_bundles_are_errors_not_crashes(text):
 # ------------------------------------------------------------------------------------------ the CLI
 
 def test_cli_replay_exits_zero_for_an_honest_bundle_and_one_for_a_forged_one(good, tmp_path, capsys):
-    import cli
+    from math_rep import cli
     model, report = good
     ok, bad = tmp_path / "ok.json", tmp_path / "bad.json"
     ok.write_text(_bundle(_record(report, model.raw_json)), encoding="utf-8")

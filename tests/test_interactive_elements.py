@@ -14,16 +14,16 @@ import json
 
 import pytest
 
-import modules.history as history
-from modules import view_state as vs
-from modules.batch_solver import solve_batch
-from modules.command_palette import MODE_LABELS, search
-from modules.equation_engine import build_model
-from modules.solver import compute_steps
-from modules.verifier import verify
+import math_rep.modules.history as history
+from math_rep.modules import view_state as vs
+from math_rep.modules.batch_solver import solve_batch
+from math_rep.modules.command_palette import MODE_LABELS, search
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.solver import compute_steps
+from math_rep.modules.verifier import verify
 from tests.conftest import FakeClient, KINEMATICS_TWO_TARGET_JSON
 from tests.test_ui_smoke import _app, _exceptions, _seed_solved_kinematics, isolated_data  # noqa: F401
-from ui.compare_constants import COMPARE_MODE, CURRENT_PROBLEM, WHAT_IF_SOURCE
+from math_rep.ui.compare_constants import COMPARE_MODE, CURRENT_PROBLEM, WHAT_IF_SOURCE
 
 
 def sel(*points) -> dict:
@@ -54,19 +54,19 @@ def save_kinematics_to_history() -> int:
 # ------------------------------------------------------------------ 1. isolated panels
 
 EXPECTED_ISOLATED = {
-    "ui.results.time_views._render_fan", "ui.results.time_views._render_morph",
-    "ui.results.time_views._render_bifurcation", "ui.results.time_views._render_cobweb_without_closed_form",
-    "ui.results.steps.render_monte_carlo", "ui.results.steps.render_analytic_error",
-    "ui.results.steps.render_interval_bounds", "ui.results.steps.render_goal_seek",
-    "ui.results.steps.render_sensitivity",
-    "ui.results.explore_tab._render_sweep_panel", "ui.results.explore_tab._render_bulk_mc_panel",
-    "ui.results.explore_tab._interactive_plot_panel",
+    "math_rep.ui.results.time_views._render_fan", "math_rep.ui.results.time_views._render_morph",
+    "math_rep.ui.results.time_views._render_bifurcation", "math_rep.ui.results.time_views._render_cobweb_without_closed_form",
+    "math_rep.ui.results.steps.render_monte_carlo", "math_rep.ui.results.steps.render_analytic_error",
+    "math_rep.ui.results.steps.render_interval_bounds", "math_rep.ui.results.steps.render_goal_seek",
+    "math_rep.ui.results.steps.render_sensitivity",
+    "math_rep.ui.results.explore_tab._render_sweep_panel", "math_rep.ui.results.explore_tab._render_bulk_mc_panel",
+    "math_rep.ui.results.explore_tab._interactive_plot_panel",
 }
 
 
 def test_the_heavy_panels_are_registered_as_isolated_fragments():
-    import ui.results  # noqa: F401  (imports every panel module)
-    from ui.fragments import ISOLATED
+    import math_rep.ui.results  # noqa: F401  (imports every panel module)
+    from math_rep.ui.fragments import ISOLATED
     assert EXPECTED_ISOLATED <= set(ISOLATED)
     assert set(ISOLATED) == EXPECTED_ISOLATED, "a panel was made isolated without being listed here"
     for name, fragment in ISOLATED.items():
@@ -398,12 +398,12 @@ def _share_tabs_script():
     dialog is driven through these functions; opening the dialog itself is tested above."""
     import json
     import streamlit as st
-    from modules.equation_engine import build_model
-    from modules.solve_compare import deterministic_report
-    from modules.solver import compute_steps
+    from math_rep.modules.equation_engine import build_model
+    from math_rep.modules.solve_compare import deterministic_report
+    from math_rep.modules.solver import compute_steps
     from tests.conftest import KINEMATICS_TWO_TARGET_JSON
-    from ui import share
-    from ui.exports import collect_context
+    from math_rep.ui import share
+    from math_rep.ui.exports import collect_context
     model = build_model(json.loads(KINEMATICS_TWO_TARGET_JSON))
     report = deterministic_report(model)
     steps = compute_steps(model)
@@ -443,7 +443,7 @@ def test_a_result_can_be_sent_to_a_new_chain_from_the_dialog():
     at.run()
     assert _exceptions(at) == []
     assert at.session_state["active_chain_id"] is not None
-    from modules import chains
+    from math_rep.modules import chains
     assert any(c["name"] == "From the dialog" for c in chains.list_chains())
 
 
@@ -456,7 +456,7 @@ def test_sending_to_a_chain_without_a_name_is_refused():
 
 
 def test_an_existing_chain_can_be_chosen_and_extended():
-    from modules import chains
+    from math_rep.modules import chains
     chain_id = chains.create_chain("Existing")
     at = _share_tab("chain")
     next(s for s in at.selectbox if s.key == "send_to_chain_choice").set_value("Existing")
@@ -571,7 +571,7 @@ def test_a_view_that_cannot_be_saved_does_not_break_the_page(monkeypatch):
 def test_start_fresh_clears_the_previous_problems_settings_and_records_the_new_id():
     def script():
         import streamlit as st
-        from ui import view_state
+        from math_rep.ui import view_state
         st.session_state.setdefault("mc_n_a", 4000)
         st.session_state.setdefault("problem_text", "keep me")
         if st.session_state.get("go"):

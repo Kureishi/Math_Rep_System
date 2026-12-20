@@ -4,10 +4,10 @@ own output: an equation can only run once everything feeding into it is
 known, whatever order the model happens to list them in."""
 import pytest
 
-from modules.dependency_graph import (
+from math_rep.modules.dependency_graph import (
     build_dependency_graph, describe_stage, replay_frames, solve_order, SolveStage,
 )
-from modules.equation_engine import build_model
+from math_rep.modules.equation_engine import build_model
 from tests.test_ode_trajectories import decay_model
 
 

@@ -10,8 +10,8 @@ import numpy as np
 import pytest
 import sympy as sp
 
-from modules.equation_engine import Equation, build_model
-from modules.plotter import (
+from math_rep.modules.equation_engine import Equation, build_model
+from math_rep.modules.plotter import (
     build_contour_plot, build_feasible_region_plot, build_fit_plot, build_plot,
     build_surface_plot, build_vector_plot, plottable_free_symbols,
 )
@@ -90,7 +90,7 @@ def test_build_plot_falls_back_to_residual_when_solve_raises(monkeypatch):
 
     def fake_solve(*a, **kw):
         raise NotImplementedError("sympy couldn't solve this")
-    monkeypatch.setattr("modules.plotter.sp.solve", fake_solve)
+    monkeypatch.setattr("math_rep.modules.plotter.sp.solve", fake_solve)
     fig = build_plot(model, eq, "t", {"v_f": 20.0, "v_i": 8.0, "a": 3.0}, (1, 10), y_target="a")
     assert "residual" in fig.layout.yaxis.title.text
 
@@ -153,7 +153,7 @@ def test_build_surface_plot_falls_back_when_solve_raises(monkeypatch):
 
     def fake_solve(*a, **kw):
         raise NotImplementedError("nope")
-    monkeypatch.setattr("modules.plotter.sp.solve", fake_solve)
+    monkeypatch.setattr("math_rep.modules.plotter.sp.solve", fake_solve)
     fig = build_surface_plot(eq, "a", "t", {"d": 3.0}, (1, 5), (1, 5), z_target="d", resolution=10)
     assert "residual" in fig.layout.scene.zaxis.title.text
 
@@ -172,7 +172,7 @@ def test_build_contour_plot_falls_back_when_solve_raises(monkeypatch):
 
     def fake_solve(*a, **kw):
         raise NotImplementedError("nope")
-    monkeypatch.setattr("modules.plotter.sp.solve", fake_solve)
+    monkeypatch.setattr("math_rep.modules.plotter.sp.solve", fake_solve)
     fig = build_contour_plot(eq, "a", "t", {"d": 3.0}, (1, 5), (1, 5), z_target="d", resolution=10)
     assert fig.data[0].type == "contour"
 
@@ -252,7 +252,7 @@ def test_feasible_region_skips_constraint_that_fails_to_lambdify(monkeypatch):
 
     def fake_lambdify(*a, **kw):
         raise TypeError("cannot lambdify this")
-    monkeypatch.setattr("modules.plotter.sp.lambdify", fake_lambdify)
+    monkeypatch.setattr("math_rep.modules.plotter.sp.lambdify", fake_lambdify)
     fig = build_feasible_region_plot([c], "x", "y", {}, (-2, 12), (-2, 12), resolution=10)
     assert "bad_lambdify" in fig.layout.title.text
     assert "skipped" in fig.layout.title.text

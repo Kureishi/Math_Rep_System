@@ -6,19 +6,19 @@ import numpy as np
 import pytest
 import sympy as sp
 
-from modules import rs_backend as rb
-from modules import rs_bayes_verify as bv
-from modules import rs_claims as rc
-from modules import rs_digitize as rd
-from modules import rs_ingest as ri
-from modules import rs_links as rl
-from modules import rs_plots as plots
-from modules import rs_sensitivity as rs
-from modules import rs_spectral as rsp
-from modules import rs_units as ru
-from modules import palette
-from modules.dimensional_analysis import _dimension_vector
-from modules.units_checker import parse_unit as legacy_parse
+from math_rep.modules import rs_backend as rb
+from math_rep.modules import rs_bayes_verify as bv
+from math_rep.modules import rs_claims as rc
+from math_rep.modules import rs_digitize as rd
+from math_rep.modules import rs_ingest as ri
+from math_rep.modules import rs_links as rl
+from math_rep.modules import rs_plots as plots
+from math_rep.modules import rs_sensitivity as rs
+from math_rep.modules import rs_spectral as rsp
+from math_rep.modules import rs_units as ru
+from math_rep.modules import palette
+from math_rep.modules.dimensional_analysis import _dimension_vector
+from math_rep.modules.units_checker import parse_unit as legacy_parse
 from sympy.physics.units.systems.si import SI
 
 

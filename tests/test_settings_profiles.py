@@ -1,8 +1,8 @@
 import pytest
 
-import modules.settings_profiles as sp_module
-from modules.settings_profiles import save_profile, list_profiles, load_profile, delete_profile, apply_profile
-from config import Settings
+import math_rep.modules.settings_profiles as sp_module
+from math_rep.modules.settings_profiles import save_profile, list_profiles, load_profile, delete_profile, apply_profile
+from math_rep.config import Settings
 
 
 @pytest.fixture(autouse=True)

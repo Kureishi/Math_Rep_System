@@ -1,9 +1,9 @@
 """Tests for modules/research_journal.py -- assembling a chosen set of
 already-loaded history entries into one Markdown document."""
-from modules.equation_engine import build_model
-from modules.verifier import VerificationReport, CheckResult
-from modules.solver import SolutionStep
-from modules.research_journal import JournalEntry, build_journal_entry, generate_journal_markdown
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.verifier import VerificationReport, CheckResult
+from math_rep.modules.solver import SolutionStep
+from math_rep.modules.research_journal import JournalEntry, build_journal_entry, generate_journal_markdown
 
 
 def _model(equations, variables, domain="mechanics"):

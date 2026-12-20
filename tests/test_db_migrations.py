@@ -4,7 +4,7 @@ import sqlite3
 
 import pytest
 
-from modules.db_migrations import current_version, apply_migrations
+from math_rep.modules.db_migrations import current_version, apply_migrations
 
 
 @pytest.fixture

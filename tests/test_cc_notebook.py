@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from modules import cc_notebook as nb
+from math_rep.modules import cc_notebook as nb
 
 FAST = {"lattice_scan": {"temps": [2.0, 2.6], "n_therm": 100, "n_meas": 600, "L": 6}, "einstein": {"n_paths": 1500, "t_max": 6.0},
         "random_matrix": {"N": 60, "n_samples": 8}, "geodesic_precession": {"orbits": 2}, "integrators": {"t_end": 100.0}}

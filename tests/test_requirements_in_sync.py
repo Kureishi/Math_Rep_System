@@ -8,9 +8,11 @@ from pathlib import Path
 
 import pytest
 
-from modules import health, optional_deps
+from math_rep.modules import health, optional_deps
 
 ROOT = Path(__file__).resolve().parent.parent
+# the REST server and the launcher's `math-rep api` branch need fastapi and uvicorn, which are the optional `api` extra, not runtime requirements
+OPTIONAL_API_FILES = {"math_rep/api_server.py", "math_rep/launcher.py"}
 SKIP_DIRS = {".mypy_cache", "__pycache__", ".venv", "venv", ".git", ".pytest_cache", ".hypothesis", "node_modules"}
 
 # an import name that is not its pip distribution's name (or is part of another distribution)
@@ -21,7 +23,7 @@ OPTIONAL_ELSEWHERE = {"cupy", "jax"}
 USED_INDIRECTLY = {
     "httpx": "the HTTP client the OpenAI SDK uses (pinned: the SDK and httpx have had incompatible releases)",
     "openpyxl": "pandas writes .xlsx with it (the batch Excel export)",
-    "pytesseract": None,       # imported lazily by modules/ocr.py: must be found by the scan, not allow-listed
+    "pytesseract": None,       # imported lazily by math_rep/modules/ocr.py: must be found by the scan, not allow-listed
 }
 USED_INDIRECTLY.pop("pytesseract")
 
@@ -35,7 +37,7 @@ def _py_files():
 def _local_names() -> set[str]:
     names = {p.stem for p in ROOT.glob("*.py")} | {p.name for p in ROOT.iterdir() if p.is_dir() and (p / "__init__.py").exists()}
     names |= {p.stem for p in (ROOT / "scripts").glob("*.py")}         # scripts/ is put on sys.path by the tests that use it
-    return names | {"tests", "plugins", "scripts", "modules", "ui"}
+    return names | {"tests", "plugins", "scripts", "math_rep"}
 
 
 def imported_third_party() -> dict[str, set[str]]:
@@ -79,7 +81,7 @@ def test_every_package_the_code_imports_is_declared_in_a_requirements_file():
 
 def test_anything_the_runtime_needs_is_in_requirements_txt_not_only_the_dev_file():
     runtime = {n.lower().replace("_", "-") for n, _, _ in health.parse_requirements(ROOT / "requirements.txt")}
-    modules_dir = {m for m, where in imported_third_party().items() if any(w.startswith(("modules/", "ui/", "app.py", "config.py", "cli.py")) for w in where)}
+    modules_dir = {m for m, where in imported_third_party().items() if any(w.startswith(("math_rep/", "app.py")) and w not in OPTIONAL_API_FILES for w in where)}
     gone = {m for m in modules_dir if m not in OPTIONAL_ELSEWHERE and IMPORT_TO_DIST.get(m, m).lower().replace("_", "-") not in runtime}
     # api_server.py's own dependencies live in requirements-api.txt; everything else the app imports must be in requirements.txt
     assert not gone, f"used by the app but only declared outside requirements.txt: {sorted(gone)}"
@@ -121,6 +123,6 @@ def test_the_docs_describe_the_failure_handling_modules():
 
 @pytest.mark.parametrize("name", ["optional_deps", "llm_diagnosis"])
 def test_the_new_modules_do_not_import_streamlit(name):
-    tree = ast.parse((ROOT / "modules" / f"{name}.py").read_text(encoding="utf-8"))
+    tree = ast.parse((ROOT / "math_rep" / "modules" / f"{name}.py").read_text(encoding="utf-8"))
     imports = {n.split(".")[0] for node in ast.walk(tree) if isinstance(node, (ast.Import, ast.ImportFrom)) for n in ([a.name for a in node.names] if isinstance(node, ast.Import) else [node.module or ""])}
     assert "streamlit" not in imports

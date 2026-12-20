@@ -1,6 +1,6 @@
 from fractions import Fraction
 
-from modules.dimensional_analysis import analyze_dimensions
+from math_rep.modules.dimensional_analysis import analyze_dimensions
 
 
 # ---------------------------------------------------------------- uniquely-determined cases

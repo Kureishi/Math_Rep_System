@@ -1,6 +1,6 @@
 import pytest
 
-from modules.llm_client import extract_json, LLMOutputError
+from math_rep.modules.llm_client import extract_json, LLMOutputError
 
 
 def test_extracts_plain_object():
@@ -54,7 +54,7 @@ def test_raises_llm_output_error_on_invalid_json_syntax():
 
 
 def _client_with(is_available_result, models):
-    from modules.llm_client import LMStudioClient
+    from math_rep.modules.llm_client import LMStudioClient
     client = LMStudioClient()
     client.is_available = lambda: is_available_result
     client.list_models = lambda: models
@@ -129,7 +129,7 @@ class _FakeCompletionsAPI:
 
 
 def _client_with_fake_vision(reply):
-    from modules.llm_client import LMStudioClient
+    from math_rep.modules.llm_client import LMStudioClient
     client = LMStudioClient()
     fake_completions = _FakeCompletionsAPI(reply)
     client._client = type("FakeSDK", (), {
@@ -183,9 +183,9 @@ def test_vision_extract_work_and_vision_extract_use_different_prompts():
 import socket
 import time
 
-import config
-import modules.llm_client as llm_client
-from modules.llm_client import LMStudioClient, _server_reachable
+from math_rep import config
+import math_rep.modules.llm_client as llm_client
+from math_rep.modules.llm_client import LMStudioClient, _server_reachable
 
 
 def _free_port() -> int:

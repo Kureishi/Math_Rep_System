@@ -1,11 +1,11 @@
 """Shared builders for the report/export tests."""
 import json
 
-from modules.equation_engine import build_model
-from modules.report_content import PlotSnapshot, ReportExtras
-from modules.report_export import ExportContext
-from modules.solve_compare import deterministic_report
-from modules.solver import compute_steps
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.report_content import PlotSnapshot, ReportExtras
+from math_rep.modules.report_export import ExportContext
+from math_rep.modules.solve_compare import deterministic_report
+from math_rep.modules.solver import compute_steps
 from tests.conftest import KINEMATICS_TWO_TARGET_JSON
 
 def _make_png() -> bytes:
@@ -42,7 +42,7 @@ def snapshot(title="A plot", caption="what it shows", figure_json="") -> PlotSna
 
 
 def full_extras():
-    from modules.report_content import FollowupItem, TutorItem
+    from math_rep.modules.report_content import FollowupItem, TutorItem
     return ReportExtras(
         followups=[FollowupItem("what if t doubles?", "what_if", "a becomes 1"), FollowupItem("why?", "conceptual", "because")],
         tutor=[TutorItem("a", "2", True, "Correct!", 3, 7)],

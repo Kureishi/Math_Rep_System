@@ -5,12 +5,12 @@ import numpy as np
 import pytest
 import sympy as sp
 
-from modules import palette
-from modules import thermo_cycles as tc
-from modules import thermo_eos as te
-from modules import thermo_links as tl
-from modules import thermo_plots as plots
-from modules import thermo_potentials as tp
+from math_rep.modules import palette
+from math_rep.modules import thermo_cycles as tc
+from math_rep.modules import thermo_eos as te
+from math_rep.modules import thermo_links as tl
+from math_rep.modules import thermo_plots as plots
+from math_rep.modules import thermo_potentials as tp
 
 
 @pytest.mark.parametrize("name", list(tp.PRESETS))

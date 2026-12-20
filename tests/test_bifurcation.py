@@ -6,8 +6,8 @@ import numpy as np
 import pytest
 import sympy as sp
 
-import modules.bifurcation as bf
-from modules.bifurcation import attractor_period, bifurcation_diagram, lambdify_map, regime_changes
+import math_rep.modules.bifurcation as bf
+from math_rep.modules.bifurcation import attractor_period, bifurcation_diagram, lambdify_map, regime_changes
 
 
 def logistic(x, r):

@@ -4,11 +4,11 @@ import math
 import numpy as np
 import pytest
 
-from modules import em_boundary as eb
-from modules import em_images as ei
-from modules import em_multipoles as mp
-from modules import em_statics as es
-from modules.em_common import EMError, EPS0, K_E
+from math_rep.modules import em_boundary as eb
+from math_rep.modules import em_images as ei
+from math_rep.modules import em_multipoles as mp
+from math_rep.modules import em_statics as es
+from math_rep.modules.em_common import EMError, EPS0, K_E
 
 
 # ------------------------------------------------------------------------------------------ multipoles

@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-import math_rep_launcher as launcher
-from modules import paths
+from math_rep import launcher
+from math_rep.modules import paths
 
 ROOT = Path(__file__).resolve().parent.parent
 PYPROJECT = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
@@ -39,23 +39,41 @@ def test_the_api_extra_matches_requirements_api_txt():
 
 
 def test_the_packaged_streamlit_config_is_the_one_streamlit_uses_from_a_checkout():
-    assert (ROOT / "ui" / "streamlit_config.toml").read_bytes() == (ROOT / ".streamlit" / "config.toml").read_bytes()
+    assert (ROOT / "math_rep" / "ui" / "streamlit_config.toml").read_bytes() == (ROOT / ".streamlit" / "config.toml").read_bytes()
 
 
-def test_every_top_level_module_and_package_is_listed_for_the_wheel():
-    listed = set(PYPROJECT["tool"]["setuptools"]["py-modules"])
-    on_disk = {p.stem for p in ROOT.glob("*.py")}
-    assert listed == on_disk, f"top-level .py files and [tool.setuptools] py-modules differ: {sorted(listed ^ on_disk)}"
-    packages = {p.parent.name for p in ROOT.glob("*/__init__.py")} - {"tests", "scripts"}
+def test_the_wheel_installs_one_top_level_name_and_every_folder_of_it_is_a_package():
+    """pip puts each top-level name in site-packages; `modules`, `ui` or `config` there would clash with other projects."""
     patterns = PYPROJECT["tool"]["setuptools"]["packages"]["find"]["include"]
-    assert {pat.rstrip("*") for pat in patterns} == packages, f"packages on disk {sorted(packages)} vs {patterns}"
-    assert PYPROJECT["project"]["scripts"]["math-rep"] == "math_rep_launcher:main"
+    assert patterns == ["math_rep*"] and "py-modules" not in PYPROJECT["tool"]["setuptools"]
+    shipped = {".".join(p.parent.relative_to(ROOT).parts) for p in (ROOT / "math_rep").rglob("__init__.py")}      # what setuptools' find would pick up
+    assert {p.split(".")[0] for p in shipped} == {"math_rep"}
+    folders_with_code = {".".join(f.parent.relative_to(ROOT).parts) for f in (ROOT / "math_rep").rglob("*.py") if "__pycache__" not in f.parts}
+    assert folders_with_code == shipped, f"folders holding code but not packages (no __init__.py): {sorted(folders_with_code - shipped)}"
+    assert PYPROJECT["project"]["scripts"]["math-rep"] == "math_rep.launcher:main"
+    assert PYPROJECT["tool"]["setuptools"]["package-data"] == {"math_rep.ui": ["streamlit_config.toml"]}
+
+
+def test_the_only_python_file_beside_the_package_is_the_app_shim():
+    assert sorted(p.name for p in ROOT.glob("*.py")) == ["app.py"]
+    shim = (ROOT / "app.py").read_text(encoding="utf-8")
+    assert 'runpy.run_module("math_rep.app"' in shim
+
+
+def test_streamlit_run_app_py_from_a_clone_renders_the_default_page():
+    from streamlit.testing.v1 import AppTest
+    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=120)
+    at.run()
+    assert not at.exception, [str(e.value)[:300] for e in at.exception]
+    direct = AppTest.from_file(str(ROOT / "math_rep" / "app.py"), default_timeout=120)
+    direct.run()
+    assert any(h.value == "History" for h in at.header) and len(at.main) == len(direct.main) and len(at.sidebar) == len(direct.sidebar)   # the shim IS the app
 
 
 def test_nothing_writes_beside_the_code_any_more():
-    """A path built from __file__ + 'data' would land in site-packages once installed; modules/paths.py is the one place that decides."""
-    offenders = [str(p.relative_to(ROOT)) for folder in ("modules", "ui") for p in (ROOT / folder).rglob("*.py")
-                 if re.search(r"parent\.parent\s*/\s*[\"']data[\"']", p.read_text(encoding="utf-8"))]
+    """A path built from __file__ + 'data' would land in site-packages once installed; math_rep/modules/paths.py is the one place that decides."""
+    offenders = [str(p.relative_to(ROOT)) for p in (ROOT / "math_rep").rglob("*.py")
+                 if re.search(r"parent(\.parent)+\s*/\s*[\"']data[\"']", p.read_text(encoding="utf-8"))]
     assert offenders == []
 
 
@@ -104,7 +122,7 @@ def test_booleans_are_written_the_way_streamlit_reads_them(tmp_path):
 
 
 def test_the_command_line_tools_and_the_app_are_reached_through_one_command(monkeypatch, capsys):
-    import cli
+    from math_rep import cli
     seen = {}
     monkeypatch.setattr(cli, "main", lambda argv: seen.setdefault("argv", argv) and 0)
     assert launcher.main(["solve", "--text", "x"]) == 0 and seen["argv"] == ["solve", "--text", "x"]

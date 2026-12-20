@@ -3,20 +3,20 @@ value flow, and the motion-diagram upgrades (strobe ghosts, acceleration
 arrows). Structure is asserted -- what each frame updates, which node is
 ringed, where each arrow starts and ends -- because that is what makes the
 animation correct; GIFs are checked for validity and frame count."""
-from modules import palette
+from math_rep.modules import palette
 import io
 
 import numpy as np
 import pytest
 from PIL import Image
 
-import modules.plot_snapshot as ps
-import modules.plotter as pl
-from modules.chain_flow import build_chain_flow
-from modules.chains import Chain, ChainStep, InputBinding
-from modules.dependency_graph import build_dependency_graph, replay_frames, solve_order
-from modules.equation_engine import build_model
-from modules.motion_diagram import build_kinematics_trajectory
+import math_rep.modules.plot_snapshot as ps
+import math_rep.modules.plotter as pl
+from math_rep.modules.chain_flow import build_chain_flow
+from math_rep.modules.chains import Chain, ChainStep, InputBinding
+from math_rep.modules.dependency_graph import build_dependency_graph, replay_frames, solve_order
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.motion_diagram import build_kinematics_trajectory
 from tests.test_chain_flow import _chain, _lit, _step, _up
 from tests.test_motion_diagram import _model as motion_model, _report
 from tests.test_solve_order import KNOWNS, _model

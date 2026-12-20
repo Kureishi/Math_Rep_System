@@ -1,7 +1,7 @@
 import pytest
 
-from modules.equation_engine import build_model
-from modules.monte_carlo import run_monte_carlo, UncertainVariable, MAX_SAMPLES
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.monte_carlo import run_monte_carlo, UncertainVariable, MAX_SAMPLES
 
 
 def _kinematics_model():
@@ -88,7 +88,7 @@ def test_rejects_non_positive_std():
 
 
 def test_sample_count_clamped_to_max(monkeypatch):
-    import modules.monte_carlo as mc_module
+    import math_rep.modules.monte_carlo as mc_module
     monkeypatch.setattr(mc_module, "MAX_SAMPLES", 150)
     model = _kinematics_model()
     result = run_monte_carlo(
@@ -176,8 +176,8 @@ def test_seed_is_set_even_on_the_deterministic_no_dependence_path():
 import numpy as np
 import sympy as sp
 
-import modules.monte_carlo as mc
-from modules.timeout_utils import ComputationTimeoutError
+import math_rep.modules.monte_carlo as mc
+from math_rep.modules.timeout_utils import ComputationTimeoutError
 
 
 def test_model_without_algebraic_equations_is_rejected():

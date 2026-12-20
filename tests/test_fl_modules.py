@@ -6,15 +6,15 @@ import pytest
 import sympy as sp
 from scipy import integrate, special
 
-from modules import fl_boundary as fb
-from modules import fl_dimless as fd
-from modules import fl_flows as ff
-from modules import fl_links as fl
-from modules import fl_plots as plots
-from modules import fl_potential as fp
-from modules import fl_waves as fw
-from modules import palette
-from modules.fl_flows import FluidError
+from math_rep.modules import fl_boundary as fb
+from math_rep.modules import fl_dimless as fd
+from math_rep.modules import fl_flows as ff
+from math_rep.modules import fl_links as fl
+from math_rep.modules import fl_plots as plots
+from math_rep.modules import fl_potential as fp
+from math_rep.modules import fl_waves as fw
+from math_rep.modules import palette
+from math_rep.modules.fl_flows import FluidError
 
 
 def failed(ck):

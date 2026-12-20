@@ -3,11 +3,11 @@ import json
 import numpy as np
 import sympy as sp
 
-from modules.equation_engine import build_model
-from modules.plot_snapshot import (
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.plot_snapshot import (
     snapshot_line_plot, snapshot_surface_plot, snapshot_feasible_region, snapshot_ode_plot,
 )
-from modules.exporter import build_markdown, build_pdf_bytes, PlotSnapshot
+from math_rep.modules.exporter import build_markdown, build_pdf_bytes, PlotSnapshot
 
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
@@ -43,8 +43,8 @@ def test_snapshot_ode_plot_produces_valid_png():
 
 
 def test_snapshot_embeds_in_markdown(kinematics_json, fake_client_factory):
-    from modules.verifier import verify
-    from modules.solver import compute_steps
+    from math_rep.modules.verifier import verify
+    from math_rep.modules.solver import compute_steps
 
     model = build_model(json.loads(kinematics_json))
     client = fake_client_factory(final_answers={"a": 2.0})
@@ -63,8 +63,8 @@ def test_snapshot_embeds_in_markdown(kinematics_json, fake_client_factory):
 
 
 def test_snapshot_embeds_in_pdf(kinematics_json, fake_client_factory):
-    from modules.verifier import verify
-    from modules.solver import compute_steps
+    from math_rep.modules.verifier import verify
+    from math_rep.modules.solver import compute_steps
 
     model = build_model(json.loads(kinematics_json))
     client = fake_client_factory(final_answers={"a": 2.0})
@@ -82,8 +82,8 @@ def test_snapshot_embeds_in_pdf(kinematics_json, fake_client_factory):
 
 def test_export_without_snapshots_still_works(kinematics_json, fake_client_factory):
     """Backward compatibility: plot_snapshots is optional."""
-    from modules.verifier import verify
-    from modules.solver import compute_steps
+    from math_rep.modules.verifier import verify
+    from math_rep.modules.solver import compute_steps
 
     model = build_model(json.loads(kinematics_json))
     client = fake_client_factory(final_answers={"a": 2.0})
@@ -100,7 +100,7 @@ def test_feasible_region_snapshot_matches_interactive_version(multi_constraint_j
     """The static matplotlib snapshot and the interactive Plotly version
     should agree on which points are feasible -- same underlying math,
     different rendering engine."""
-    from modules.plotter import build_feasible_region_plot
+    from math_rep.modules.plotter import build_feasible_region_plot
 
     model = build_model(json.loads(multi_constraint_json))
     constraints = [e for e in model.equations if e.kind == "inequality"]

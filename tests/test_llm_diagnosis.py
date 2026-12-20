@@ -3,11 +3,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from config import settings
-from modules import llm_diagnosis as ld
-from modules.equation_engine import extract_model
-from modules.llm_client import LLMOutputError, LLMText, LMStudioClient, extract_json
-from modules.verifier import VerificationReport
+from math_rep.config import settings
+from math_rep.modules import llm_diagnosis as ld
+from math_rep.modules.equation_engine import extract_model
+from math_rep.modules.llm_client import LLMOutputError, LLMText, LMStudioClient, extract_json
+from math_rep.modules.verifier import VerificationReport
 from tests.conftest import FakeClient
 
 
@@ -202,7 +202,7 @@ def test_server_errors_are_classified_by_status_and_message():
 
 
 def test_a_symbolic_timeout_suggests_the_numerical_route():
-    from modules.timeout_utils import ComputationTimeoutError
+    from math_rep.modules.timeout_utils import ComputationTimeoutError
     d = ld.diagnose_exception(ComputationTimeoutError(10.0, "solve"))
     assert d.kind == "symbolic_timeout" and "numerical" in d.causes[0].fix and str(settings.computation_timeout_seconds).rstrip("0").rstrip(".") in d.summary
 

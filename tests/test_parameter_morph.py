@@ -3,8 +3,8 @@ import numpy as np
 import pytest
 import sympy as sp
 
-import modules.parameter_morph as pm
-from modules.parameter_morph import count_turning_points, first_regime_change, morph_family
+import math_rep.modules.parameter_morph as pm
+from math_rep.modules.parameter_morph import count_turning_points, first_regime_change, morph_family
 
 t, k, w, a = sp.symbols("t k w a")
 

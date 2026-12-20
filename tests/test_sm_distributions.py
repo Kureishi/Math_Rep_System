@@ -4,7 +4,7 @@ import math
 import numpy as np
 import pytest
 
-from modules import sm_distributions as sd
+from math_rep.modules import sm_distributions as sd
 
 
 @pytest.mark.parametrize("n,T,g", [(0.5, 1.0, 1), (0.05, 1.0, 1), (1.0, 0.3, 2), (0.01, 5.0, 1), (3.0, 0.05, 1)])

@@ -4,9 +4,9 @@ import math
 import numpy as np
 import pytest
 
-from modules import gr_geodesics as gg
-from modules import gr_potential as gp
-from modules.gr_metrics import GRInputError, preset
+from math_rep.modules import gr_geodesics as gg
+from math_rep.modules import gr_potential as gp
+from math_rep.modules.gr_metrics import GRInputError, preset
 
 
 @pytest.fixture(scope="module")
@@ -186,8 +186,8 @@ def test_changing_only_a_parameter_value_reuses_the_symbolic_work():
     """The Christoffel symbols depend on the metric's structure, not on the numbers fed to it: a new mass (or wave
     amplitude) must not redo the SymPy work, and must still give the right numbers."""
     import time
-    from modules.gr_geodesics import build_system
-    from modules.gr_metrics import preset
+    from math_rep.modules.gr_geodesics import build_system
+    from math_rep.modules.gr_metrics import preset
     m = preset("schwarzschild")
     first = build_system(m, {"M": 1.0})
     t0 = time.time()

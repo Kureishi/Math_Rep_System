@@ -5,13 +5,13 @@ import numpy as np
 import pytest
 from scipy import special
 
-from modules import rel_kinematics as rk
-from modules import rel_links as rlk
-from modules import rel_lorentz as rl
-from modules import rel_plots as plots
-from modules import rel_scatter as rs
-from modules import palette
-from modules.rel_lorentz import RelError
+from math_rep.modules import rel_kinematics as rk
+from math_rep.modules import rel_links as rlk
+from math_rep.modules import rel_lorentz as rl
+from math_rep.modules import rel_plots as plots
+from math_rep.modules import rel_scatter as rs
+from math_rep.modules import palette
+from math_rep.modules.rel_lorentz import RelError
 
 RNG = np.random.default_rng(7)
 

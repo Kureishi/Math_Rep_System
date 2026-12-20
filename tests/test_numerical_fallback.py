@@ -1,9 +1,9 @@
 import pytest
 import sympy as sp
 
-from modules.numerical_fallback import find_numerical_roots, numerical_fallback_for_equation
-from modules.equation_engine import build_model
-from modules.solver import compute_steps
+from math_rep.modules.numerical_fallback import find_numerical_roots, numerical_fallback_for_equation
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.solver import compute_steps
 
 
 # ---------------------------------------------------------------- find_numerical_roots

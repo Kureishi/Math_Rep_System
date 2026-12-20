@@ -5,14 +5,14 @@ from pathlib import Path
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from modules import history, practice
-from modules.equation_engine import build_model
-from modules.solver import compute_steps
-from modules.solve_compare import deterministic_report
+from math_rep.modules import history, practice
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.solver import compute_steps
+from math_rep.modules.solve_compare import deterministic_report
 from tests.conftest import KINEMATICS_TWO_TARGET_JSON
-from ui import layout
+from math_rep.ui import layout
 
-APP = str(Path(__file__).resolve().parent.parent / "app.py")
+APP = str(Path(__file__).resolve().parent.parent / "math_rep" / "app.py")
 TEXT = "A car accelerates from 8 m/s to 20 m/s in 6 seconds. Find its acceleration and distance."
 
 
@@ -77,7 +77,7 @@ def test_turning_the_rail_off_removes_it_and_keeps_the_page():
 
 def test_the_rail_and_the_spacing_have_css_and_the_rail_hides_in_narrow_windows():
     import streamlit as st
-    from ui import theme
+    from math_rep.ui import theme
     seen: list[str] = []
     real = st.markdown
     st.markdown = lambda body, *a, **k: seen.append(body)                     # type: ignore[assignment]
@@ -98,7 +98,7 @@ def test_the_layout_helpers_work_standalone():
     from streamlit.testing.v1 import AppTest as T
 
     def page():
-        from ui import layout as lo
+        from math_rep.ui import layout as lo
         lo.begin_sections()
         lo.anchor("one", "First")
         lo.anchor("two", "Second")

@@ -1,6 +1,6 @@
 """Tests for modules/command_palette.py -- fuzzy search over sidebar
 modes for the command-palette-style quick-jump feature."""
-from modules.command_palette import search
+from math_rep.modules.command_palette import search
 
 
 def test_keyword_not_in_label_still_matches():
@@ -52,7 +52,7 @@ def test_all_returned_modes_are_valid_sidebar_values():
     """Every result must be a string usable directly as app_mode's
     value -- if this drifts out of sync with app.py's actual mode list,
     a "jump" would silently select a mode that doesn't exist."""
-    from modules.command_palette import _ENTRIES
+    from math_rep.modules.command_palette import _ENTRIES
     valid_modes = {e.mode for e in _ENTRIES}
     for query in ["heat", "curve", "bayes", "", "tensor"]:
         for mode in search(query):

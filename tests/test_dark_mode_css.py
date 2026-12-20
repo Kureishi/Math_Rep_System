@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from ui import theme
+from math_rep.ui import theme
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG = tomllib.loads((ROOT / ".streamlit" / "config.toml").read_text(encoding="utf-8"))
@@ -141,7 +141,7 @@ def test_the_sidebar_has_a_dark_mode_toggle_that_requests_a_theme_switch(monkeyp
     asked: list[str] = []
     real = theme.theme_switch_html
     monkeypatch.setattr(theme, "theme_switch_html", lambda choice: (asked.append(choice), real(choice))[1])
-    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=200)
+    at = AppTest.from_file(str(ROOT / "math_rep" / "app.py"), default_timeout=200)
     at.run()
     assert not at.exception and asked == []                                  # nothing is stored or reloaded until the toggle is used
     toggle = at.sidebar.toggle(key=theme.THEME_TOGGLE_KEY)
@@ -162,5 +162,5 @@ def test_the_one_pixel_frames_are_transparent_and_take_no_room():
 
 def test_the_history_star_is_an_icon_not_a_text_glyph(db_free=None):
     from pathlib import Path
-    src = (ROOT / "ui" / "history_panel.py").read_text(encoding="utf-8")
+    src = (ROOT / "math_rep" / "ui" / "history_panel.py").read_text(encoding="utf-8")
     assert '"★"' not in src and '"☆"' not in src and "material/star_outline" in src

@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from modules.command_palette import MODE_LABELS, search
+from math_rep.modules.command_palette import MODE_LABELS, search
 from tests.test_ui_smoke import _app, _exceptions, isolated_data  # noqa: F401
 
 MODE = "⚛️ Quantum mechanics"

@@ -1,9 +1,9 @@
 import json
 
-from modules.equation_engine import build_model
-from modules.verifier import verify
-from modules.solver import compute_steps
-from modules.ode_utils import solve_ode, group_coupled_odes, verify_coupled_solution
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.verifier import verify
+from math_rep.modules.solver import compute_steps
+from math_rep.modules.ode_utils import solve_ode, group_coupled_odes, verify_coupled_solution
 
 
 def test_coupled_equations_grouped_together(coupled_ode_json):

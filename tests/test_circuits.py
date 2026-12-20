@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 from scipy import signal
 
-from modules import circuits as ck
+from math_rep.modules import circuits as ck
 
 R, L, C = 10.0, 10e-3, 10e-6          # zeta = 0.158, omega_0 = 3162 rad/s
 

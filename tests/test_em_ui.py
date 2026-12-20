@@ -5,22 +5,22 @@ import numpy as np
 import pytest
 from streamlit.testing.v1 import AppTest
 
-import modules.chains as chains_module
-import modules.history as history_module
-import modules.settings_profiles as profiles_module
-import modules.templates as templates_module
-from modules import em_boundary as eb
-from modules import em_energy as ee
-from modules import em_images as ei
-from modules import em_links as el
-from modules import em_plots as plots
-from modules import em_radiation as er
-from modules import em_statics as es
-from modules import layout_audit, palette
-from modules import router as rt
-from modules.command_palette import MODE_LABELS
+import math_rep.modules.chains as chains_module
+import math_rep.modules.history as history_module
+import math_rep.modules.settings_profiles as profiles_module
+import math_rep.modules.templates as templates_module
+from math_rep.modules import em_boundary as eb
+from math_rep.modules import em_energy as ee
+from math_rep.modules import em_images as ei
+from math_rep.modules import em_links as el
+from math_rep.modules import em_plots as plots
+from math_rep.modules import em_radiation as er
+from math_rep.modules import em_statics as es
+from math_rep.modules import layout_audit, palette
+from math_rep.modules import router as rt
+from math_rep.modules.command_palette import MODE_LABELS
 
-APP_PATH = str(Path(__file__).resolve().parent.parent / "app.py")
+APP_PATH = str(Path(__file__).resolve().parent.parent / "math_rep" / "app.py")
 EM = "⚡ Electromagnetism & fields"
 
 
@@ -90,7 +90,7 @@ def test_requests_route_to_the_electromagnetism_mode(query):
 
 
 def test_the_mode_is_registered_and_in_the_science_group():
-    from modules.mode_registry import REGISTRY
+    from math_rep.modules.mode_registry import REGISTRY
     assert EM in MODE_LABELS
     spec = next(s for s in REGISTRY.specs if s.label == EM)
     assert spec.group == "Science" and spec.module == "ui.em" and not spec.needs_client

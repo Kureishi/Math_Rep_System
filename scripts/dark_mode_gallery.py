@@ -12,8 +12,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import pandas as pd
 import streamlit as st
-from ui.build_stamp import LOADED
-from ui.theme import badge_row, inject_base_styles, page_helper_iframe
+from math_rep.ui.build_stamp import LOADED
+from math_rep.ui.theme import badge_row, inject_base_styles, page_helper_iframe
 
 st.set_page_config(layout="wide")
 inject_base_styles()
@@ -72,8 +72,8 @@ badge_row([("badge", "neutral"), ("pass", "pass")])
 st.chat_message("assistant").write("chat bubble")
 # charts are SVG: their text is coloured by `fill`, not CSS `color`, and the app themes them in Python (ui/a11y.show_figure), so they need their own coverage
 import numpy as np
-from modules.plotter import build_motion_diagram
-from ui.a11y import show_figure
+from math_rep.modules.plotter import build_motion_diagram
+from math_rep.ui.a11y import show_figure
 import plotly.graph_objects as go
 t = np.linspace(0, 6, 61)
 show_figure(build_motion_diagram(t, 8 * t + t ** 2, 8 + 2 * t, x_label="position", x_unit="m", t_unit="s", a_values=np.full_like(t, 2.0), n_strobes=6), width="stretch", key="gallery_motion")
@@ -116,7 +116,7 @@ st.markdown("**Bold** markdown, `inline code`, [a link](https://example.com), an
 
 # multi-panel figures: the layouts most likely to put chart text on top of other chart text (a 2-row figure with an axis title and a subplot title between the rows,
 # a 3-column one with a long subplot title), drawn through show_figure exactly as the app does, so scripts/chart_text_overlap_scan.py covers them too
-from modules import waves as wv, waves_plots as wp
+from math_rep.modules import waves as wv, waves_plots as wp
 from plotly.subplots import make_subplots
 show_figure(wp.diffraction_figure(wv.diffraction_1d("double slit", 550e-9, 1.5, 50e-6, 250e-6)), width="stretch", key="gallery_diffraction")
 three = make_subplots(rows=1, cols=3, horizontal_spacing=0.1, subplot_titles=("Norm − 1", "Energy ⟨H⟩ − E₀", "Ehrenfest: ⟨x⟩ and ∫⟨p⟩/m dt"))

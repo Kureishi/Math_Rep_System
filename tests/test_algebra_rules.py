@@ -1,8 +1,8 @@
 import sympy as sp
 
-from modules.algebra_rules import classify_isolation
-from modules.equation_engine import build_model
-from modules.solver import compute_steps
+from math_rep.modules.algebra_rules import classify_isolation
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.solver import compute_steps
 
 
 def test_linear_equation_classified():

@@ -3,9 +3,9 @@ conditions. Built from hand-made Chain objects (no database), plus one
 round trip through the real resolve_chain."""
 import pytest
 
-import modules.chains as chains_module
-from modules.chain_flow import ChainFlow, build_chain_flow, step_caption
-from modules.chains import Chain, ChainStep, InputBinding
+import math_rep.modules.chains as chains_module
+from math_rep.modules.chain_flow import ChainFlow, build_chain_flow, step_caption
+from math_rep.modules.chains import Chain, ChainStep, InputBinding
 from tests.test_chains import _downstream_model, _kinematics_model
 
 

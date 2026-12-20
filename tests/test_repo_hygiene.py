@@ -88,7 +88,7 @@ def _text_io_without_encoding() -> list[str]:
     import ast
     skip_modules = {"Image", "zipfile", "webbrowser", "ZipFile", "tarfile", "io", "os", "subprocess", "urllib", "gzip"}
     found = []
-    folders = [ROOT / d for d in ("modules", "ui", "tests", "scripts", "plugins")] + [ROOT / "cli.py", ROOT / "app.py", ROOT / "api_server.py", ROOT / "config.py"]
+    folders = [ROOT / d for d in ("math_rep", "tests", "scripts", "plugins")] + [ROOT / "app.py"]
     files = [f for d in folders for f in ([d] if d.is_file() else d.rglob("*.py")) if "__pycache__" not in f.parts]
     for path in files:
         tree = ast.parse(path.read_text(encoding="utf-8"))
@@ -113,8 +113,8 @@ def test_no_code_or_test_reads_or_writes_text_without_naming_the_encoding():
 
 def test_the_encoding_guard_really_does_catch_a_missing_encoding(tmp_path, monkeypatch):
     """The guard is only worth having if it can fail: point it at a file that breaks the rule."""
-    bad = tmp_path / "modules"
-    bad.mkdir()
+    bad = tmp_path / "math_rep" / "modules"
+    bad.mkdir(parents=True)
     (bad / "oops.py").write_text("from pathlib import Path\nPath('x').write_text('hi')\nopen('y')\nopen('z', 'wb')\nPath('x').read_text(encoding='utf-8')\n",
                                  encoding="utf-8")
     monkeypatch.setitem(globals(), "ROOT", tmp_path)

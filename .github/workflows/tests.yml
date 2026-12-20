@@ -87,7 +87,7 @@ jobs:
 
       - name: Byte-compile the whole project
         # Cheap, fast check that catches plain syntax errors -- including
-        # in app.py and ui/ itself, which the pytest suite never imports
+        # in math_rep/app.py and math_rep/ui/ itself, which the pytest suite never imports
         # directly (they're Streamlit script/pages, not modules the tests
         # exercise) and so wouldn't otherwise be covered by this workflow
         # at all. Written as a single `python -c` invocation rather than
@@ -96,15 +96,15 @@ jobs:
         # steps is PowerShell, which doesn't understand it. A pure-Python
         # one-liner needs no shell-specific syntax at all, so it runs
         # identically on both.
-        run: python -c "import glob, py_compile; [py_compile.compile(f, doraise=True) for f in ['app.py', 'config.py', 'api_server.py'] + glob.glob('modules/*.py') + glob.glob('ui/*.py') + glob.glob('ui/results/*.py')]"
+        run: python -c "import glob, py_compile; [py_compile.compile(f, doraise=True) for f in ['app.py'] + glob.glob('math_rep/**/*.py', recursive=True)]"
 
       - name: Type-check everything (mypy)
-        # The whole codebase: the engine (modules/), the UI (ui/, app.py)
+        # The whole codebase: the package math_rep/ -- the engine (modules/), the UI (ui/, app.py)
         # and the entrypoints. See pyproject.toml's [tool.mypy] comment for
         # why ui/ is included. Only needs to run once, not once per
         # hash-seed value -- it doesn't execute anything.
         if: matrix.hash-seed == '0'
-        run: mypy modules/ ui/ app.py cli.py config.py api_server.py math_rep_launcher.py
+        run: mypy math_rep/
 
       - name: Run the test suite (full, with coverage)
         # ONE cell of the matrix runs everything -- the slow engine tests included -- and measures coverage (it

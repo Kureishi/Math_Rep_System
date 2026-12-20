@@ -1,7 +1,7 @@
 import json
 
-from modules.equation_engine import build_model, extract_model
-from modules.verifier import verify, confidence_label
+from math_rep.modules.equation_engine import build_model, extract_model
+from math_rep.modules.verifier import verify, confidence_label
 
 
 def test_kinematics_verifies_cleanly(kinematics_json, fake_client_factory):
@@ -205,7 +205,7 @@ def test_solve_sympy_handles_complex_solution_without_crashing():
     by modules/adversarial_testing.py, which discovered this could crash
     verify() for any real problem whose given inputs happen to produce a
     non-real root."""
-    from modules.verifier import _solve_sympy
+    from math_rep.modules.verifier import _solve_sympy
     model = build_model({
         "problem_domain": "kinematics", "problem_type": "algebraic",
         "variables": [

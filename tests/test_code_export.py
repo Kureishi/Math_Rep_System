@@ -1,8 +1,8 @@
 import pytest
 import sympy as sp
 
-from modules.equation_engine import build_model
-from modules.code_export import formula_for_target, generate_python_function, generate_python_module
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.code_export import formula_for_target, generate_python_function, generate_python_module
 
 
 def _kinematics_model():
@@ -112,7 +112,7 @@ def test_generated_function_is_syntactically_valid_and_executes_correctly():
 
 def test_generated_function_includes_math_import_when_needed():
     x = sp.Symbol("x")
-    from modules.code_export import ExportableFormula
+    from math_rep.modules.code_export import ExportableFormula
     f = ExportableFormula("f", sp.sqrt(x), ["x"], "algebraic")
     src = generate_python_function(f)
     assert "import math" in src
@@ -123,7 +123,7 @@ def test_generated_function_includes_math_import_when_needed():
 
 def test_generated_function_omits_math_import_when_not_needed():
     x, y = sp.symbols("x y")
-    from modules.code_export import ExportableFormula
+    from math_rep.modules.code_export import ExportableFormula
     f = ExportableFormula("f", x + y, ["x", "y"], "algebraic")
     src = generate_python_function(f)
     assert "import math" not in src

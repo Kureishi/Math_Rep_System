@@ -2,9 +2,9 @@
 import numpy as np
 import pytest
 
-from modules import chemistry as ch
-from modules import chemistry_plots as cp
-from modules import palette
+from math_rep.modules import chemistry as ch
+from math_rep.modules import chemistry_plots as cp
+from math_rep.modules import palette
 
 
 def test_the_titration_figure_marks_equivalence_and_half_equivalence_against_the_pka():

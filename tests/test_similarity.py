@@ -1,7 +1,7 @@
 import sympy as sp
 
-from modules.equation_engine import build_model
-from modules.similarity import canonicalize_equation, problem_shape, jaccard_similarity, find_similar_shapes
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.similarity import canonicalize_equation, problem_shape, jaccard_similarity, find_similar_shapes
 
 
 def _mk(vars_, eqs, sf, problem_type="algebraic", domain="x", **extra):

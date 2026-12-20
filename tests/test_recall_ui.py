@@ -3,9 +3,9 @@ import json
 
 import pytest
 
-from modules import history, recall
-from modules.equation_engine import build_model
-from modules.solve_compare import deterministic_report
+from math_rep.modules import history, recall
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.solve_compare import deterministic_report
 from tests.conftest import KINEMATICS_TWO_TARGET_JSON
 from tests.test_ui_smoke import _app
 

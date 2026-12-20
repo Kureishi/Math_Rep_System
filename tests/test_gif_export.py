@@ -12,9 +12,9 @@ import pytest
 import sympy as sp
 from PIL import Image
 
-from modules.equation_engine import Equation
-from modules.plotter import add_camera_rotation, build_surface_plot
-from modules.plot_snapshot import (
+from math_rep.modules.equation_engine import Equation
+from math_rep.modules.plotter import add_camera_rotation, build_surface_plot
+from math_rep.modules.plot_snapshot import (
     snapshot_cobweb_gif, snapshot_motion_diagram_gif, snapshot_rotating_surface_gif,
 )
 

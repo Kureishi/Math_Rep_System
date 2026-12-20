@@ -1,7 +1,7 @@
 """Tests for modules/concept_index.py -- concept tagging via
 named_formulas.py's recognizer, with a domain-label fallback."""
-from modules.equation_engine import build_model
-from modules.concept_index import concept_tags_for_model
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.concept_index import concept_tags_for_model
 
 
 def _model(equations, variables, domain="mechanics"):

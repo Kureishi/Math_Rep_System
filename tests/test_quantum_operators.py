@@ -3,8 +3,8 @@ import numpy as np
 import pytest
 import sympy as sp
 
-from modules.quantum_common import ExpressionError
-from modules.quantum_operators import (
+from math_rep.modules.quantum_common import ExpressionError
+from math_rep.modules.quantum_operators import (
     FAMILIES, MAX_DIM, STANDARD_IDENTITIES, analyze_operator, anticommutator, bch_latex_terms, bch_series, build_family,
     check_identity, check_standard_identities, commutator, evaluate, parse_matrix, parse_state, uncertainty_relations, verify_bch,
 )
@@ -273,7 +273,7 @@ def test_mismatched_dimensions_are_refused():
 
 
 def test_the_checks_would_fail_if_the_stronger_bound_were_computed_too_large(monkeypatch):
-    from modules import quantum_operators as qo
+    from math_rep.modules import quantum_operators as qo
     real, calls = qo.math.sqrt, []
 
     def inflated(v):
@@ -312,7 +312,7 @@ def test_the_fitted_error_exponent_is_order_plus_one(order):
 
 
 def test_a_wrong_coefficient_is_caught_by_the_exponent_check(monkeypatch):
-    from modules import quantum_operators as qo
+    from math_rep.modules import quantum_operators as qo
     real = qo.bch_series
     def wrong(x, y, order):
         z = real(x, y, order)

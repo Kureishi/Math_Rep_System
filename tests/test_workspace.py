@@ -1,4 +1,4 @@
-from modules.workspace import Workspace
+from math_rep.modules.workspace import Workspace
 
 
 def test_store_and_retrieve():

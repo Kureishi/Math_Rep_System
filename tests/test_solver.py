@@ -1,7 +1,7 @@
 import json
 
-from modules.equation_engine import build_model
-from modules.solver import compute_steps, narrate_steps
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.solver import compute_steps, narrate_steps
 
 
 def test_algebraic_steps_reach_correct_numeric_answer(kinematics_json):

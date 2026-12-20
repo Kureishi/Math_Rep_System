@@ -4,8 +4,8 @@ initial-value ODE problems, alongside the existing symbolic
 checkodesol-style check in verifier.py's _ode_checks."""
 import sympy as sp
 
-from modules.equation_engine import build_model
-from modules.ode_utils import solve_ode, group_coupled_odes, numerical_cross_check
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.ode_utils import solve_ode, group_coupled_odes, numerical_cross_check
 
 
 def _single_decay_model(k=0.5, n0=100.0):
@@ -91,7 +91,7 @@ def test_defined_function_identifies_correct_function_not_an_arbitrary_atom():
     runs and the right one in others. _defined_function must instead
     always identify B(t) specifically (the one actually being
     differentiated), deterministically, regardless of hash seed."""
-    from modules.ode_utils import _defined_function
+    from math_rep.modules.ode_utils import _defined_function
 
     t = sp.Symbol("t")
     A, B = sp.Function("A"), sp.Function("B")

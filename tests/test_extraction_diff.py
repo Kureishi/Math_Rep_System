@@ -1,5 +1,5 @@
-from modules.equation_engine import build_model
-from modules.extraction_diff import diff_extractions, diff_variables, diff_equations
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.extraction_diff import diff_extractions, diff_variables, diff_equations
 
 
 def _kinematics_a():

@@ -1,6 +1,6 @@
 """One lean end-to-end check of the Problem sets page: make a set, then grade a class from pasted answers."""
-from modules import problem_sets as ps
-from modules.problem_library import LIBRARY
+from math_rep.modules import problem_sets as ps
+from math_rep.modules.problem_library import LIBRARY
 from tests.test_ui_smoke import _app
 
 MODE = "🧑‍🏫 Problem sets"

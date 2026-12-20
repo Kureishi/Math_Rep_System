@@ -4,9 +4,9 @@ import math
 import numpy as np
 import pytest
 
-from modules import chemistry as ch
-from modules import mcmc
-from modules.chemistry import ChemistryError
+from math_rep.modules import chemistry as ch
+from math_rep.modules import mcmc
+from math_rep.modules.chemistry import ChemistryError
 
 
 def species(text):

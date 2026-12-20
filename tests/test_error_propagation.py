@@ -2,8 +2,8 @@ import math
 
 import pytest
 
-from modules.equation_engine import build_model
-from modules.error_propagation import propagate_error, UncertainVariable
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.error_propagation import propagate_error, UncertainVariable
 
 
 def _kinematics_model():

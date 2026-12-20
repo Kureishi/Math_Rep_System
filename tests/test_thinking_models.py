@@ -3,9 +3,9 @@ from types import SimpleNamespace as NS
 
 import pytest
 
-import config
-from modules import llm_thinking as lt
-from modules.llm_client import LLMOutputError, LMStudioClient, extract_json
+from math_rep import config
+from math_rep.modules import llm_thinking as lt
+from math_rep.modules.llm_client import LLMOutputError, LMStudioClient, extract_json
 
 
 def _chunk(content=None, reasoning=None, finish=None):
@@ -118,7 +118,7 @@ def test_a_model_that_never_stops_thinking_is_cut_off_and_then_reported_with_wha
         client.chat("sys", "user", 0.1, json_mode=True)
     attempts = err.value.diagnostics["attempts"]
     assert err.value.kind == "empty" and attempts[0]["stopped_early"] is True and attempts[1]["step"] == "json schema"
-    from modules.llm_diagnosis import diagnose_llm_output
+    from math_rep.modules.llm_diagnosis import diagnose_llm_output
     d = diagnose_llm_output(err.value)
     assert "What the app tried" in dict(d.details) and "Do NOT raise" in d.top_fix and "Enable Thinking" in d.top_fix
 

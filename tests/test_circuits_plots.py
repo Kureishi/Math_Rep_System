@@ -1,8 +1,8 @@
 """The circuits figures build and mark what they should."""
 import numpy as np
 
-from modules import circuits as ck
-from modules import circuits_plots as cp
+from math_rep.modules import circuits as ck
+from math_rep.modules import circuits_plots as cp
 
 
 def test_transient_and_bode_figures():

@@ -1,8 +1,8 @@
 import sympy as sp
 import pytest
 
-from modules.equation_engine import Equation
-from modules.named_formulas import recognize_formula
+from math_rep.modules.equation_engine import Equation
+from math_rep.modules.named_formulas import recognize_formula
 
 
 def _eq(sympy_eq, kind="equation"):

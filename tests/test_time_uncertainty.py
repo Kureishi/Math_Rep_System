@@ -7,10 +7,10 @@ import pytest
 import sympy as sp
 from scipy.stats import norm
 
-import modules.time_uncertainty as tu
-from modules.equation_engine import build_model
-from modules.ode_utils import group_coupled_odes, initial_condition_symbol, solve_ode
-from modules.timeout_utils import ComputationTimeoutError
+import math_rep.modules.time_uncertainty as tu
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.ode_utils import group_coupled_odes, initial_condition_symbol, solve_ode
+from math_rep.modules.timeout_utils import ComputationTimeoutError
 from tests.test_ode_trajectories import decay_model, spiral_model
 
 N0, K = 100.0, 0.5

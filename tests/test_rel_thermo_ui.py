@@ -4,15 +4,15 @@ from pathlib import Path
 import pytest
 from streamlit.testing.v1 import AppTest
 
-import modules.chains as chains_module
-import modules.history as history_module
-import modules.settings_profiles as profiles_module
-import modules.templates as templates_module
-from modules import router as rt
-from modules.command_palette import MODE_LABELS
-from modules.mode_registry import REGISTRY
+import math_rep.modules.chains as chains_module
+import math_rep.modules.history as history_module
+import math_rep.modules.settings_profiles as profiles_module
+import math_rep.modules.templates as templates_module
+from math_rep.modules import router as rt
+from math_rep.modules.command_palette import MODE_LABELS
+from math_rep.modules.mode_registry import REGISTRY
 
-APP_PATH = str(Path(__file__).resolve().parent.parent / "app.py")
+APP_PATH = str(Path(__file__).resolve().parent.parent / "math_rep" / "app.py")
 SR, GR, TH = "🚀 Special relativity & scattering", "🌌 General relativity", "🌡️ Thermodynamics"
 
 
@@ -44,8 +44,10 @@ def test_the_three_modes_have_their_own_pages():
     assert pages[TH] == ("ui.thermo", "render_thermo_tab")
     assert all(label in MODE_LABELS for label in (SR, GR, TH))
     import importlib
+
+    from math_rep.modules.mode_spec import import_path
     for mod, fn in (pages[GR], pages[SR], pages[TH]):
-        assert callable(getattr(importlib.import_module(mod), fn))
+        assert callable(getattr(importlib.import_module(import_path(mod)), fn))
 
 
 @pytest.mark.parametrize("query,mode", [("lorentz boost of a four-vector", SR), ("threshold energy for pair production", SR), ("born approximation phase shift", SR),

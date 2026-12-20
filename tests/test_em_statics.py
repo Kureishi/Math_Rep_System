@@ -4,9 +4,9 @@ import math
 import numpy as np
 import pytest
 
-from modules import em_statics as es
-from modules import gpu
-from modules.em_common import EMError, EPS0, K_E, MU0
+from math_rep.modules import em_statics as es
+from math_rep.modules import gpu
+from math_rep.modules.em_common import EMError, EPS0, K_E, MU0
 
 
 @pytest.mark.parametrize("kind", ["ring", "disk", "segment", "shell", "ball"])

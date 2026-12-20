@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 import sympy as sp
 
-from modules import optics_polarization as p
+from math_rep.modules import optics_polarization as p
 
 
 def ok(checks):

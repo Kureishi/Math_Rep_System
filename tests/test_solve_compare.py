@@ -3,16 +3,16 @@ import json
 
 import pytest
 
-import modules.chains as chains_module
-import modules.history as history
-from modules.compare_plots import build_category_chart, build_relative_change_chart
-from modules.equation_engine import build_model
-from modules.solve_compare import (
+import math_rep.modules.chains as chains_module
+import math_rep.modules.history as history
+from math_rep.modules.compare_plots import build_category_chart, build_relative_change_chart
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.solve_compare import (
     SolveSnapshot, chart_rows, compare, compare_answers, compare_equations, compare_variables,
     comparison_markdown, deterministic_report, snapshot_from_history, targets_in_common, what_if_snapshot,
 )
-from modules.solver import compute_steps
-from modules.verifier import verify
+from math_rep.modules.solver import compute_steps
+from math_rep.modules.verifier import verify
 from tests.conftest import FakeClient, KINEMATICS_TWO_TARGET_JSON
 
 

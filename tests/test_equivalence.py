@@ -1,7 +1,7 @@
 import pytest
 import sympy as sp
 
-from modules.equivalence import check_equivalence
+from math_rep.modules.equivalence import check_equivalence
 
 
 def test_trig_identity_is_equivalent():
@@ -83,9 +83,9 @@ def test_result_detail_is_nonempty_string():
 # one run_with_timeout call that wraps it (matched by its label), which
 # makes every branch of check_equivalence_exprs reachable deterministically.
 # ------------------------------------------------------------------
-import modules.equivalence as eqmod
-from modules.equivalence import check_equivalence_exprs, _sample_agreement
-from modules.timeout_utils import ComputationTimeoutError
+import math_rep.modules.equivalence as eqmod
+from math_rep.modules.equivalence import check_equivalence_exprs, _sample_agreement
+from math_rep.modules.timeout_utils import ComputationTimeoutError
 
 x_sym = sp.Symbol("x")
 y_sym = sp.Symbol("y")

@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from modules.quantum_dynamics import (
+from math_rep.modules.quantum_dynamics import (
     DYNAMIC_POTENTIALS, barrier_tunnelling_formula, build_dynamic_potential, effective_piecewise, evolve_wavepacket,
     free_packet_width, gaussian_packet, packet_transmission, recommended_steps, suggest_total_time,
     transmission_curve, transmission_reflection,
@@ -190,14 +190,14 @@ def test_a_box_too_small_for_the_packet_is_flagged():
 
 
 def test_a_wrong_exact_prediction_would_be_caught(monkeypatch):
-    from modules import quantum_dynamics as qd
+    from math_rep.modules import quantum_dynamics as qd
     monkeypatch.setattr(qd, "packet_transmission", lambda *a, **k: (0.9, 0.1, 0.0))
     r = evolve_wavepacket("barrier", BARRIER, x0=-20, sigma=2.5, k0=2.0, domain=(-50, 50), cross_check=False, **FAST)
     assert any(l.startswith("Transmission matches") for l in failed(r))
 
 
 def test_a_second_method_that_genuinely_disagrees_would_be_caught(monkeypatch):
-    from modules import quantum_dynamics as qd
+    from math_rep.modules import quantum_dynamics as qd
     original = qd._CrankNicolson.step
     # a unitary but WRONG propagator: it applies a position-dependent phase every step (a spurious potential)
     monkeypatch.setattr(qd._CrankNicolson, "step", lambda self, psi: original(self, psi) * np.exp(-0.05j * np.tanh(self.v + 1.0)))

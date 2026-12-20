@@ -2,9 +2,9 @@
 import pytest
 import sympy as sp
 
-from modules import gr_curvature as gc
-from modules.gr_metrics import GRInputError, parse_user_metric, preset
-from modules.tensor_calculus import analyze_metric
+from math_rep.modules import gr_curvature as gc
+from math_rep.modules.gr_metrics import GRInputError, parse_user_metric, preset
+from math_rep.modules.tensor_calculus import analyze_metric
 
 M, Q, a = (sp.Symbol(n, positive=True) for n in ("M", "Q", "a"))
 r, th = sp.Symbol("r", positive=True), sp.Symbol("theta", real=True)

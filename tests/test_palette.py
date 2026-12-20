@@ -8,7 +8,7 @@ import plotly.graph_objects as go
 import pytest
 from plotly.subplots import make_subplots
 
-from modules import palette as pal
+from math_rep.modules import palette as pal
 
 ROOT = Path(__file__).resolve().parent.parent
 OLD_TABLEAU = ["#4C78A8", "#F58518", "#54A24B", "#E45756", "#72B7B2", "#B279A2", "#FF9DA6", "#9D755D"]
@@ -132,7 +132,7 @@ def test_odd_figures_never_break_the_description():
 # ------------------------------------------------------------------------------------------ nothing can bypass it
 
 def _source_files(*folders):
-    return [p for f in folders for p in (ROOT / f).rglob("*.py") if "__pycache__" not in p.parts]
+    return [p for f in folders for p in (ROOT / "math_rep" / f).rglob("*.py") if "__pycache__" not in p.parts]
 
 
 def test_no_page_draws_a_plotly_chart_except_through_show_figure():
@@ -149,7 +149,7 @@ def test_the_old_palette_and_red_green_status_colours_are_gone_from_the_code():
 
 def test_plot_modules_share_the_one_palette_instead_of_keeping_copies():
     for name in ("cc_plots", "sm_plots", "gr_plots", "quantum_plots", "discover_plots"):
-        text = (ROOT / "modules" / f"{name}.py").read_text(encoding="utf-8")
+        text = (ROOT / "math_rep" / "modules" / f"{name}.py").read_text(encoding="utf-8")
         assert "CATEGORICAL" in text and not re.search(r"^_PAL(ETTE)? = \[", text, re.M), name
 
 

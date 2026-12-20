@@ -61,21 +61,18 @@ dev = [
 ]
 
 [project.scripts]
-math-rep = "math_rep_launcher:main"
+math-rep = "math_rep.launcher:main"
 
 # [project.urls]            # shown in the sidebar of the PyPI page; fill in your own
 # Homepage = "https://github.com/<you>/<repo>"
 # Issues = "https://github.com/<you>/<repo>/issues"
 
-# The code sits in top-level modules and packages (not under one math_rep/ folder), so these names are what lands in site-packages.
-[tool.setuptools]
-py-modules = ["app", "cli", "config", "api_server", "math_rep_launcher"]
-
+# All the code is in ONE package, math_rep/, so `pip install math-rep` adds a single name to site-packages and cannot clash with other projects.
 [tool.setuptools.packages.find]
-include = ["modules*", "ui*"]          # not tests/, scripts/ or plugins/ (your own plugin modes live outside the package: see modules/paths.py)
+include = ["math_rep*"]          # not tests/, scripts/ or plugins/ (your own plugin modes live outside the package: see math_rep/modules/paths.py)
 
 [tool.setuptools.package-data]
-ui = ["streamlit_config.toml"]
+"math_rep.ui" = ["streamlit_config.toml"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
@@ -102,7 +99,8 @@ markers = [
 # this config, not decorative).
 #
 # CI (see .github/workflows/tests.yml) runs this against EVERYTHING:
-# modules/, ui/, app.py, cli.py, config.py and api_server.py -- 0 errors
+# math_rep/ (the whole package: modules/, ui/, app.py, cli.py, config.py,
+# api_server.py and launcher.py) -- 0 errors
 # across all of it. It used to be scoped to modules/ only, on the theory
 # that ui/ leans on st.session_state (dynamically typed, so not worth
 # annotating) and would only fail loudly at runtime anyway. Checking it
@@ -121,7 +119,7 @@ warn_unused_ignores = true
 no_implicit_optional = true
 
 [tool.coverage.run]
-source = ["modules"]
+source = ["math_rep/modules"]
 # Measure with sys.monitoring instead of coverage.py's default C tracer. It reports the same covered lines
 # (checked: identical results across the whole suite) at roughly a third of the overhead -- the default tracer
 # made the suite ~2.5x slower than running it without coverage. Needs coverage >= 7.9 and Python >= 3.12 for LINE

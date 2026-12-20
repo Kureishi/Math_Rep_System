@@ -1,8 +1,8 @@
 import json
 import pytest
 
-from modules.equation_engine import build_model
-from modules.paranoid import run_paranoid_check
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.paranoid import run_paranoid_check
 
 
 def _kinematics_model():
@@ -114,7 +114,7 @@ def test_secondary_model_malformed_json_captured_not_raised():
 
 
 def test_falls_back_to_settings_secondary_model_when_not_given(monkeypatch):
-    from config import settings
+    from math_rep.config import settings
     model = _kinematics_model()
     client = _FixedClient(json.dumps(_payload()))
     monkeypatch.setattr(settings, "secondary_reasoning_model", "configured-model")

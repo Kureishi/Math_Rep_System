@@ -3,7 +3,7 @@ import numpy as np
 import pytest
 import sympy as sp
 
-from modules import cc_conservation as cc
+from math_rep.modules import cc_conservation as cc
 
 x, y, z = sp.symbols("x y z", real=True)
 S, I, R = sp.symbols("S I R", real=True)
@@ -161,7 +161,7 @@ def test_kepler_orbit_with_leapfrog_conserves_angular_momentum_exactly():
 # ---------------------------------------------------------------- the app's ODE pipeline and other simulations
 def test_ivp_monitor_finds_the_invariant_of_an_undamped_system_and_none_for_a_damped_one():
     from tests.test_ode_trajectories import _group, _model, spiral_model
-    from modules.ode_utils import prepare_ivp, solve_ode
+    from math_rep.modules.ode_utils import prepare_ivp, solve_ode
     undamped = _model([("xdot", "Eq(Derivative(x(t), t), y(t))"), ("ydot", "Eq(Derivative(y(t), t), -x(t))")], ["x", "y"], [("x(0)", 1.0), ("y(0)", 0.0)])
     setup = prepare_ivp(undamped, _group(undamped), solve_ode(undamped))
     mon = cc.monitor_ivp(setup)
@@ -179,7 +179,7 @@ def test_ivp_monitor_declines_without_symbolic_data():
 
 
 def test_wavepacket_monitors():
-    from modules.quantum_dynamics import evolve_wavepacket
+    from math_rep.modules.quantum_dynamics import evolve_wavepacket
     r = evolve_wavepacket("free", {}, x0=-3.0, sigma=0.6, k0=2.0, domain=(-30.0, 30.0), n_points=512, total_time=4.0, steps=200, n_frames=2, method="split-step", cross_check=False)
     reps = {x.name.split()[0]: x for x in cc.reports_from_wavepacket(r)}
     assert set(reps) == {"norm", "energy", "momentum"} and reps["norm"].max_rel < 1e-10 and reps["momentum"].max_rel < 1e-8
@@ -189,8 +189,8 @@ def test_wavepacket_monitors():
 
 def test_geodesic_monitors():
     import math
-    from modules import gr_geodesics as gg, gr_potential as gp
-    from modules.gr_metrics import preset
+    from math_rep.modules import gr_geodesics as gg, gr_potential as gp
+    from math_rep.modules.gr_metrics import preset
     E, L = gp.schwarzschild_orbit_from_turning_points(1.0, 100.0, 40.0)
     system = gg.build_system(preset("schwarzschild"), {"M": 1.0})
     x0, u0 = gg.initial_from_conserved(system, 100.0, E, L, "timelike")

@@ -6,8 +6,8 @@ import numpy as np
 import pytest
 import sympy as sp
 
-from modules import optics_films as of
-from modules import optics_rays as o
+from math_rep.modules import optics_films as of
+from math_rep.modules import optics_rays as o
 
 WL = 0.001064                       # 1064 nm in mm
 

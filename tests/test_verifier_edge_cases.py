@@ -11,11 +11,11 @@ isolated from the (unrelated) extraction/LLM layer.
 import sympy as sp
 import pytest
 
-from modules.equation_engine import Equation, Objective, ProblemModel, Variable
-from modules.optimization_utils import OptimizationResult
-from modules.timeout_utils import ComputationTimeoutError
-from modules.units_checker import parse_unit
-from modules.verifier import (
+from math_rep.modules.equation_engine import Equation, Objective, ProblemModel, Variable
+from math_rep.modules.optimization_utils import OptimizationResult
+from math_rep.modules.timeout_utils import ComputationTimeoutError
+from math_rep.modules.units_checker import parse_unit
+from math_rep.modules.verifier import (
     VerificationReport, _dimension_of_side, _dimensional_checks, _domain_checks,
     _inequality_checks, _matrix_system_checks, _numeric_balance_check, _ode_checks,
     _ode_dimensional_checks, _ode_dimensional_substitute, _optimization_checks,
@@ -83,7 +83,7 @@ def test_numeric_balance_falls_back_to_exact_equality_on_non_numeric_residual():
 # ================================================================== _dimension_of_side / _dimensional_checks
 
 def test_dimension_of_side_no_piecewise_delegates_directly():
-    from modules.units_checker import dimension_of
+    from math_rep.modules.units_checker import dimension_of
     dim, notes = _dimension_of_side(sp.Integer(5))
     assert notes == []
     assert dim == dimension_of(sp.Integer(5))
@@ -94,8 +94,8 @@ def test_dimension_of_side_reports_an_internally_invalid_piecewise_branch():
     dimension_of() raises ValueError for JUST that branch, which is caught
     and turned into a note rather than aborting the whole comparison; the
     other (valid) branch's dimension is still used."""
-    from modules.units_checker import dimension_of, parse_unit
-    from modules.verifier import make_dimension_placeholder
+    from math_rep.modules.units_checker import dimension_of, parse_unit
+    from math_rep.modules.verifier import make_dimension_placeholder
     mass_ph = make_dimension_placeholder(dimension_of(parse_unit("g")))
     time_ph = make_dimension_placeholder(dimension_of(parse_unit("s")))
     cond = sp.Symbol("cond") > 0
@@ -111,8 +111,8 @@ def test_dimension_of_side_propagates_when_every_branch_is_invalid():
     expression, which is itself invalid and raises -- propagated to the
     caller (_dimensional_checks' own try/except ValueError) rather than
     silently returning something misleading."""
-    from modules.units_checker import dimension_of, parse_unit
-    from modules.verifier import make_dimension_placeholder
+    from math_rep.modules.units_checker import dimension_of, parse_unit
+    from math_rep.modules.verifier import make_dimension_placeholder
     mass_ph = make_dimension_placeholder(dimension_of(parse_unit("g")))
     time_ph = make_dimension_placeholder(dimension_of(parse_unit("s")))
     cond = sp.Symbol("cond") > 0
@@ -215,7 +215,7 @@ def test_ode_dimensional_checks_skips_gracefully_on_unexpected_exception(monkeyp
 
     def fake_dims_equivalent(*a, **kw):
         raise RuntimeError("something unrelated broke")
-    monkeypatch.setattr("modules.verifier.dims_equivalent", fake_dims_equivalent)
+    monkeypatch.setattr("math_rep.modules.verifier.dims_equivalent", fake_dims_equivalent)
     report = VerificationReport()
     _ode_dimensional_checks(_model(variables=[v_n, v_t], equations=[eq]), report, units_map=units_map)
     check = next(c for c in report.checks if "decay" in c.label)
@@ -254,7 +254,7 @@ def test_ode_checks_reports_when_no_closed_form_solution_found(monkeypatch):
     N = sp.Function("N")
     eq = Equation(name="hard_ode", raw_expression="Derivative(N(t), t) = N(t)**N(t)", derivation="",
                    kind="ode", sympy_eq=sp.Eq(sp.Derivative(N(t), t), N(t) ** N(t)))
-    monkeypatch.setattr("modules.ode_utils.solve_ode", lambda model: {})
+    monkeypatch.setattr("math_rep.modules.ode_utils.solve_ode", lambda model: {})
     report = VerificationReport()
     _ode_checks(_model(equations=[eq]), report)
     check = next(c for c in report.checks if c.label == "ODE solved: hard_ode")
@@ -265,11 +265,11 @@ def test_ode_checks_catches_exception_from_checkodesol(monkeypatch):
     N = sp.Function("N")
     eq = Equation(name="e0", raw_expression="Derivative(N(t), t) = -N(t)", derivation="",
                    kind="ode", sympy_eq=sp.Eq(sp.Derivative(N(t), t), -N(t)))
-    monkeypatch.setattr("modules.ode_utils.solve_ode", lambda model: {"N": sp.exp(-t)})
+    monkeypatch.setattr("math_rep.modules.ode_utils.solve_ode", lambda model: {"N": sp.exp(-t)})
 
     def fake_checkodesol(*a, **kw):
         raise RuntimeError("checkodesol blew up")
-    monkeypatch.setattr("modules.verifier.sp.checkodesol", fake_checkodesol)
+    monkeypatch.setattr("math_rep.modules.verifier.sp.checkodesol", fake_checkodesol)
     report = VerificationReport()
     _ode_checks(_model(equations=[eq]), report)
     check = next(c for c in report.checks if c.label == "ODE solution check: e0")
@@ -282,14 +282,14 @@ def test_ode_checks_catches_exception_from_coupled_verification(monkeypatch):
                      kind="ode", sympy_eq=sp.Eq(sp.Derivative(A(t), t), -A(t)))
     eq_b = Equation(name="eb", raw_expression="Derivative(B(t), t) = A(t)", derivation="",
                      kind="ode", sympy_eq=sp.Eq(sp.Derivative(B(t), t), A(t)))
-    monkeypatch.setattr("modules.ode_utils.solve_ode",
+    monkeypatch.setattr("math_rep.modules.ode_utils.solve_ode",
                           lambda model: {"A": sp.exp(-t), "B": 1 - sp.exp(-t)})
-    monkeypatch.setattr("modules.ode_utils.group_coupled_odes", lambda eqs: [[eq_a, eq_b]])
+    monkeypatch.setattr("math_rep.modules.ode_utils.group_coupled_odes", lambda eqs: [[eq_a, eq_b]])
 
     def fake_verify_coupled(*a, **kw):
         raise RuntimeError("coupled check blew up")
-    monkeypatch.setattr("modules.ode_utils.verify_coupled_solution", fake_verify_coupled)
-    monkeypatch.setattr("modules.ode_utils.numerical_cross_check",
+    monkeypatch.setattr("math_rep.modules.ode_utils.verify_coupled_solution", fake_verify_coupled)
+    monkeypatch.setattr("math_rep.modules.ode_utils.numerical_cross_check",
                           lambda *a, **kw: (_ for _ in ()).throw(RuntimeError("skip bonus check")))
     report = VerificationReport()
     _ode_checks(_model(equations=[eq_a, eq_b]), report)
@@ -304,11 +304,11 @@ def test_ode_checks_swallows_exception_from_bonus_numerical_cross_check(monkeypa
     N = sp.Function("N")
     eq = Equation(name="e0", raw_expression="Derivative(N(t), t) = -N(t)", derivation="",
                    kind="ode", sympy_eq=sp.Eq(sp.Derivative(N(t), t), -N(t)))
-    monkeypatch.setattr("modules.ode_utils.solve_ode", lambda model: {"N": sp.exp(-t)})
+    monkeypatch.setattr("math_rep.modules.ode_utils.solve_ode", lambda model: {"N": sp.exp(-t)})
 
     def fake_cross_check(*a, **kw):
         raise RuntimeError("bonus check blew up")
-    monkeypatch.setattr("modules.ode_utils.numerical_cross_check", fake_cross_check)
+    monkeypatch.setattr("math_rep.modules.ode_utils.numerical_cross_check", fake_cross_check)
     report = VerificationReport()
     _ode_checks(_model(equations=[eq]), report)
     primary = next(c for c in report.checks if c.label == "ODE solution check: e0")
@@ -331,7 +331,7 @@ def test_recurrence_checks_reports_when_no_closed_form_found(monkeypatch):
     n = sp.Symbol("n")
     eq = Equation(name="e0", raw_expression="a(n+1) = a(n)**a(n)", derivation="", kind="recurrence",
                    sympy_eq=sp.Eq(a(n + 1), a(n) ** a(n)))
-    monkeypatch.setattr("modules.recurrence_utils.solve_recurrence", lambda model: {})
+    monkeypatch.setattr("math_rep.modules.recurrence_utils.solve_recurrence", lambda model: {})
     report = VerificationReport()
     _recurrence_checks(_model(equations=[eq]), report)
     check = next(c for c in report.checks if c.label == "Recurrence solved: e0")
@@ -342,7 +342,7 @@ def test_recurrence_checks_reports_when_independent_variable_unresolvable(monkey
     a = sp.Function("a")
     eq = Equation(name="e0", raw_expression="a(1) = 5", derivation="", kind="recurrence",
                    sympy_eq=sp.Eq(a(1), 5))
-    monkeypatch.setattr("modules.recurrence_utils.solve_recurrence", lambda model: {"a": sp.Integer(5)})
+    monkeypatch.setattr("math_rep.modules.recurrence_utils.solve_recurrence", lambda model: {"a": sp.Integer(5)})
     report = VerificationReport()
     _recurrence_checks(_model(equations=[eq]), report)
     check = next(c for c in report.checks if c.label == "Recurrence solution check: e0")
@@ -354,11 +354,11 @@ def test_recurrence_checks_catches_exception_from_verification(monkeypatch):
     n = sp.Symbol("n")
     eq = Equation(name="e0", raw_expression="a(n+1) = a(n) + 1", derivation="", kind="recurrence",
                    sympy_eq=sp.Eq(a(n + 1), a(n) + 1))
-    monkeypatch.setattr("modules.recurrence_utils.solve_recurrence", lambda model: {"a": n + 1})
+    monkeypatch.setattr("math_rep.modules.recurrence_utils.solve_recurrence", lambda model: {"a": n + 1})
 
     def fake_verify(*a_, **kw):
         raise RuntimeError("verification blew up")
-    monkeypatch.setattr("modules.recurrence_utils.verify_recurrence_solution", fake_verify)
+    monkeypatch.setattr("math_rep.modules.recurrence_utils.verify_recurrence_solution", fake_verify)
     report = VerificationReport()
     _recurrence_checks(_model(equations=[eq]), report)
     check = next(c for c in report.checks if c.label == "Recurrence solution check: e0")
@@ -379,7 +379,7 @@ def test_optimization_checks_noop_without_an_objective():
 
 
 def test_optimization_checks_noop_when_solver_returns_none(monkeypatch):
-    monkeypatch.setattr("modules.optimization_utils.solve_optimization", lambda model: None)
+    monkeypatch.setattr("math_rep.modules.optimization_utils.solve_optimization", lambda model: None)
     report = VerificationReport()
     _optimization_checks(_model(objective=_objective()), report)
     assert report.checks == []
@@ -387,7 +387,7 @@ def test_optimization_checks_noop_when_solver_returns_none(monkeypatch):
 
 def test_optimization_checks_reports_solver_error(monkeypatch):
     result = OptimizationResult(error="objective depends on an unresolved variable")
-    monkeypatch.setattr("modules.optimization_utils.solve_optimization", lambda model: result)
+    monkeypatch.setattr("math_rep.modules.optimization_utils.solve_optimization", lambda model: result)
     report = VerificationReport()
     _optimization_checks(_model(objective=_objective()), report)
     check = next(c for c in report.checks if c.label.startswith("Optimization solved"))
@@ -396,7 +396,7 @@ def test_optimization_checks_reports_solver_error(monkeypatch):
 
 def test_optimization_checks_noop_with_no_critical_points(monkeypatch):
     result = OptimizationResult(critical_points=[])
-    monkeypatch.setattr("modules.optimization_utils.solve_optimization", lambda model: result)
+    monkeypatch.setattr("math_rep.modules.optimization_utils.solve_optimization", lambda model: result)
     report = VerificationReport()
     _optimization_checks(_model(objective=_objective()), report)
     assert report.checks == []
@@ -411,7 +411,7 @@ def test_optimization_checks_gradient_typeerror_marks_unverified(monkeypatch):
                       sympy_expr=x * y)
     result = OptimizationResult(critical_points=[{"x": sp.Integer(0)}],  # missing "y"
                                   classifications=["minimum"])
-    monkeypatch.setattr("modules.optimization_utils.solve_optimization", lambda model: result)
+    monkeypatch.setattr("math_rep.modules.optimization_utils.solve_optimization", lambda model: result)
     report = VerificationReport()
     _optimization_checks(_model(objective=obj), report)
     check = next(c for c in report.checks if c.label.startswith("Critical point verified"))
@@ -425,7 +425,7 @@ def test_optimization_checks_lagrange_constraint_satisfied(monkeypatch):
                    sympy_eq=sp.Eq(x, 3))
     result = OptimizationResult(critical_points=[{"x": sp.Integer(3)}], classifications=["minimum"],
                                   used_lagrange=True)
-    monkeypatch.setattr("modules.optimization_utils.solve_optimization", lambda model: result)
+    monkeypatch.setattr("math_rep.modules.optimization_utils.solve_optimization", lambda model: result)
     report = VerificationReport()
     _optimization_checks(_model(objective=_objective(), equations=[eq]), report)
     check = next(c for c in report.checks if c.label.startswith("Constraint satisfied at critical point"))
@@ -437,7 +437,7 @@ def test_optimization_checks_lagrange_constraint_violated(monkeypatch):
                    sympy_eq=sp.Eq(x, 3))
     result = OptimizationResult(critical_points=[{"x": sp.Integer(99)}], classifications=["minimum"],
                                   used_lagrange=True)
-    monkeypatch.setattr("modules.optimization_utils.solve_optimization", lambda model: result)
+    monkeypatch.setattr("math_rep.modules.optimization_utils.solve_optimization", lambda model: result)
     report = VerificationReport()
     _optimization_checks(_model(objective=_objective(), equations=[eq]), report)
     check = next(c for c in report.checks if c.label.startswith("Constraint satisfied at critical point"))
@@ -454,7 +454,7 @@ def test_optimization_checks_lagrange_constraint_unresolvable_marks_unsatisfied(
                    sympy_eq=sp.Eq(x, y))  # "y" never gets a value in the critical point below
     result = OptimizationResult(critical_points=[{"x": sp.Integer(3)}], classifications=["minimum"],
                                   used_lagrange=True)
-    monkeypatch.setattr("modules.optimization_utils.solve_optimization", lambda model: result)
+    monkeypatch.setattr("math_rep.modules.optimization_utils.solve_optimization", lambda model: result)
     report = VerificationReport()
     _optimization_checks(_model(objective=_objective(), equations=[eq]), report)
     check = next(c for c in report.checks if c.label.startswith("Constraint satisfied at critical point"))
@@ -464,7 +464,7 @@ def test_optimization_checks_lagrange_constraint_unresolvable_marks_unsatisfied(
 def test_optimization_checks_surfaces_feasibility_notes(monkeypatch):
     result = OptimizationResult(critical_points=[{"x": sp.Integer(0)}], classifications=["minimum"],
                                   feasibility_notes=["critical point violates x >= 0"])
-    monkeypatch.setattr("modules.optimization_utils.solve_optimization", lambda model: result)
+    monkeypatch.setattr("math_rep.modules.optimization_utils.solve_optimization", lambda model: result)
     report = VerificationReport()
     _optimization_checks(_model(objective=_objective()), report)
     note = next(c for c in report.checks if c.label == "Feasibility vs. inequality constraints")
@@ -531,7 +531,7 @@ def test_solve_sympy_reraises_timeout_for_the_caller_to_report(monkeypatch):
 
     def fake_timeout(*a, **kw):
         raise ComputationTimeoutError(30.0, label="algebraic solve")
-    monkeypatch.setattr("modules.verifier.run_with_timeout", fake_timeout)
+    monkeypatch.setattr("math_rep.modules.verifier.run_with_timeout", fake_timeout)
     with pytest.raises(ComputationTimeoutError):
         _solve_sympy(_model(variables=[vx], equations=[eq], solve_for=["x"]))
 
@@ -543,7 +543,7 @@ def test_solve_sympy_swallows_a_generic_solve_exception(monkeypatch):
 
     def fake_timeout(*a, **kw):
         raise RuntimeError("sympy blew up internally")
-    monkeypatch.setattr("modules.verifier.run_with_timeout", fake_timeout)
+    monkeypatch.setattr("math_rep.modules.verifier.run_with_timeout", fake_timeout)
     result = _solve_sympy(_model(variables=[vx], equations=[eq], solve_for=["x"]))
     assert result == {}
 
@@ -577,7 +577,7 @@ def test_solve_sympy_skips_target_whose_value_cannot_convert_to_complex(monkeypa
 
     def fake_timeout(func, *a, **kw):
         return [{x: Unconvertible(5)}]
-    monkeypatch.setattr("modules.verifier.run_with_timeout", fake_timeout)
+    monkeypatch.setattr("math_rep.modules.verifier.run_with_timeout", fake_timeout)
     result = _solve_sympy(_model(variables=[vx], equations=[eq], solve_for=["x"]))
     assert result == {}
 

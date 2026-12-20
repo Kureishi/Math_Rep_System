@@ -2,10 +2,10 @@
 import numpy as np
 import pytest
 
-from modules.equation_engine import build_model
-from modules.monte_carlo import EVAL_CHUNK, UncertainVariable, run_monte_carlo
-from modules.progress import chunk_bounds, report, scaled
-from modules.pde_utils import solve_heat_equation_2d_dirichlet, solve_pde_finite_difference_2d
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.monte_carlo import EVAL_CHUNK, UncertainVariable, run_monte_carlo
+from math_rep.modules.progress import chunk_bounds, report, scaled
+from math_rep.modules.pde_utils import solve_heat_equation_2d_dirichlet, solve_pde_finite_difference_2d
 
 
 # ------------------------------------------------------------------ the helpers

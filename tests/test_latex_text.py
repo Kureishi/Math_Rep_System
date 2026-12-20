@@ -4,8 +4,8 @@ import re
 import pytest
 import sympy as sp
 
-from modules import algebra_rules
-from modules.latex_text import display_latex, looks_like_prose, prose_to_latex
+from math_rep.modules import algebra_rules
+from math_rep.modules.latex_text import display_latex, looks_like_prose, prose_to_latex
 
 SENTENCE = "linear in the target: move every other term to the other side, then divide by the target's coefficient"
 
@@ -44,14 +44,14 @@ def test_every_technique_the_solver_can_name_is_detected_as_prose():
 def test_streamlit_steps_and_the_exports_use_it():
     from pathlib import Path
     root = Path(__file__).resolve().parent.parent
-    for rel in ("ui/results/steps.py", "ui/results/explore_tab.py"):
+    for rel in ("math_rep/ui/results/steps.py", "math_rep/ui/results/explore_tab.py"):
         src = (root / rel).read_text(encoding="utf-8")
         assert "st.latex(step.expression)" not in src and "display_latex(step.expression)" in src, rel
 
 
 def test_the_report_draws_a_prose_step_as_plain_text_not_typeset_math():
-    from modules import report_content
-    from modules.solver import SolutionStep
+    from math_rep.modules import report_content
+    from math_rep.modules.solver import SolutionStep
     section = report_content._steps({"A": [SolutionStep(description="Technique", expression=SENTENCE),
                                           SolutionStep(description="Isolate", expression=r"A = \frac{1581}{25}")]})
     kinds = [(b.kind, b.style, b.text) for b in section.blocks if b.kind in ("text", "equation")]
@@ -59,14 +59,14 @@ def test_the_report_draws_a_prose_step_as_plain_text_not_typeset_math():
 
 
 def test_the_latex_share_export_wraps_prose_in_text():
-    from modules.share_text import display_latex as in_share
+    from math_rep.modules.share_text import display_latex as in_share
     assert in_share(SENTENCE, None) == r"\text{" + SENTENCE + "}"
 
 
 # ------------------------------------------------------------------------------------------ percent signs and units in the numeric steps
 
 def _rectangle():
-    from modules.equation_engine import build_model
+    from math_rep.modules.equation_engine import build_model
     return build_model({
         "problem_domain": "geometry", "problem_type": "algebraic",
         "variables": [
@@ -81,7 +81,7 @@ def _rectangle():
 
 def test_the_uncertainty_step_escapes_percent_and_carries_the_unit():
     """Regression: '%' starts a comment in LaTeX, so '63.24 ± 1.606 (2.54%)' was drawn as '63.24 ± 1.606(2.54'; and the unit was missing."""
-    from modules.solver import compute_steps
+    from math_rep.modules.solver import compute_steps
     steps = compute_steps(_rectangle())["A"]
     unc = next(s for s in steps if s.description == "Propagate measurement uncertainty").expression
     assert r"\%" in unc and not re.search(r"(?<!\\)%", unc)
@@ -91,7 +91,7 @@ def test_the_uncertainty_step_escapes_percent_and_carries_the_unit():
 
 
 def test_a_target_without_a_unit_gets_no_stray_unit_text():
-    from modules.solver import compute_steps
+    from math_rep.modules.solver import compute_steps
     model = _rectangle()
     for v in model.variables:
         v.unit = ""
@@ -102,15 +102,15 @@ def test_a_target_without_a_unit_gets_no_stray_unit_text():
 
 def test_no_step_expression_in_the_app_contains_an_unescaped_percent():
     from pathlib import Path
-    src = (Path(__file__).resolve().parent.parent / "modules" / "solver.py").read_text(encoding="utf-8")
+    src = (Path(__file__).resolve().parent.parent / "math_rep" / "modules" / "solver.py").read_text(encoding="utf-8")
     assert ":.2%" not in src                                            # a % format spec in a LaTeX string
 
 
 # ------------------------------------------------------------------------------------------ goal seek shows units
 
 def _goal_seek_page():
-    from modules.equation_engine import build_model
-    from ui.results.steps import render_goal_seek
+    from math_rep.modules.equation_engine import build_model
+    from math_rep.ui.results.steps import render_goal_seek
     model = build_model({
         "problem_domain": "geometry", "problem_type": "algebraic",
         "variables": [{"symbol": "L", "meaning": "length", "known_value": "12.4", "unit": "m"},
@@ -123,7 +123,7 @@ def _goal_seek_page():
 
 
 def test_unit_plain():
-    from modules.latex_text import unit_plain
+    from math_rep.modules.latex_text import unit_plain
     assert [unit_plain(u) for u in ("m", "m^2", "kg*m/s^2", "s^-1", "unitless", None, "")] == ["m", "m²", "kg·m/s²", "s⁻¹", "", "", ""]
 
 

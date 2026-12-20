@@ -4,7 +4,7 @@ import math
 import numpy as np
 import pytest
 
-from modules import sm_randommatrix as rm
+from math_rep.modules import sm_randommatrix as rm
 
 
 @pytest.mark.parametrize("kind", rm.KINDS)

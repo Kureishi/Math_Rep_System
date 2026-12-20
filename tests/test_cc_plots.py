@@ -3,7 +3,7 @@ import numpy as np
 import plotly.graph_objects as go
 import pytest
 
-from modules import cc_common, cc_conservation as cc, cc_convergence as cv, cc_hamiltonian as ch, cc_limits as cl, cc_plots as cp
+from math_rep.modules import cc_common, cc_conservation as cc, cc_convergence as cv, cc_hamiltonian as ch, cc_limits as cl, cc_plots as cp
 
 
 def test_drift_and_trajectory_figures():

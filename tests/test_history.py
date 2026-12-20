@@ -1,10 +1,10 @@
 from contextlib import closing
 import json
 
-import modules.history as history_module
-from modules.equation_engine import build_model
-from modules.verifier import verify
-from modules.solver import compute_steps
+import math_rep.modules.history as history_module
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.verifier import verify
+from math_rep.modules.solver import compute_steps
 
 
 def test_save_load_delete_round_trip(tmp_path, monkeypatch, kinematics_json, fake_client_factory):
@@ -344,7 +344,7 @@ def _kinetic_energy_model():
 
 
 def test_save_stores_concept_tags_and_list_concepts_aggregates(tmp_path, monkeypatch):
-    from modules.verifier import VerificationReport
+    from math_rep.modules.verifier import VerificationReport
 
     monkeypatch.setattr(history_module, "DB_PATH", tmp_path / "test_history_concepts.db")
     report = VerificationReport(passed=True)
@@ -360,7 +360,7 @@ def test_save_stores_concept_tags_and_list_concepts_aggregates(tmp_path, monkeyp
 
 
 def test_problems_for_concept_returns_only_matching_entries(tmp_path, monkeypatch):
-    from modules.verifier import VerificationReport
+    from math_rep.modules.verifier import VerificationReport
 
     monkeypatch.setattr(history_module, "DB_PATH", tmp_path / "test_history_concepts2.db")
     report = VerificationReport(passed=True)
@@ -375,7 +375,7 @@ def test_problems_for_concept_returns_only_matching_entries(tmp_path, monkeypatc
 
 
 def test_problems_for_concept_no_matches_returns_empty(tmp_path, monkeypatch):
-    from modules.verifier import VerificationReport
+    from math_rep.modules.verifier import VerificationReport
 
     monkeypatch.setattr(history_module, "DB_PATH", tmp_path / "test_history_concepts3.db")
     report = VerificationReport(passed=True)

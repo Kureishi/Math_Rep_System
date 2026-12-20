@@ -1,7 +1,7 @@
 import json
 
-from modules.equation_engine import build_model
-from modules.scenarios import generate_alternative_scenarios
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.scenarios import generate_alternative_scenarios
 
 
 def _model(fake_client_factory):

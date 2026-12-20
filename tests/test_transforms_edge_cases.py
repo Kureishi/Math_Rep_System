@@ -10,8 +10,8 @@ real input that naturally produces the case isn't practical to find).
 import sympy as sp
 import pytest
 
-from modules.timeout_utils import ComputationTimeoutError
-from modules.transforms import (
+from math_rep.modules.timeout_utils import ComputationTimeoutError
+from math_rep.modules.transforms import (
     _round_trip_verify, fourier_transform_expr, inverse_fourier_transform_expr,
     inverse_laplace_transform_expr, laplace_transform_expr,
 )
@@ -63,15 +63,15 @@ def test_inverse_fourier_transform_parse_error():
 # ---------------------------------------------------------------- timeout / compute-exception, all four directions
 
 @pytest.mark.parametrize("fn, arg, sympy_target", [
-    (laplace_transform_expr, "exp(-t)", "modules.transforms.sp.laplace_transform"),
-    (inverse_laplace_transform_expr, "1/s", "modules.transforms.sp.inverse_laplace_transform"),
-    (fourier_transform_expr, "exp(-x**2)", "modules.transforms.sp.fourier_transform"),
-    (inverse_fourier_transform_expr, "exp(-k**2)", "modules.transforms.sp.inverse_fourier_transform"),
+    (laplace_transform_expr, "exp(-t)", "math_rep.modules.transforms.sp.laplace_transform"),
+    (inverse_laplace_transform_expr, "1/s", "math_rep.modules.transforms.sp.inverse_laplace_transform"),
+    (fourier_transform_expr, "exp(-x**2)", "math_rep.modules.transforms.sp.fourier_transform"),
+    (inverse_fourier_transform_expr, "exp(-k**2)", "math_rep.modules.transforms.sp.inverse_fourier_transform"),
 ])
 def test_timeout_is_reported_as_error_not_raised(monkeypatch, fn, arg, sympy_target):
     def fake_timeout(*a, **kw):
         raise ComputationTimeoutError(30.0, label="test")
-    monkeypatch.setattr("modules.transforms.run_with_timeout", fake_timeout)
+    monkeypatch.setattr("math_rep.modules.transforms.run_with_timeout", fake_timeout)
     result = fn(arg)
     assert result.output_expr is None
     assert "timed out" in result.error
@@ -86,7 +86,7 @@ def test_timeout_is_reported_as_error_not_raised(monkeypatch, fn, arg, sympy_tar
 def test_generic_compute_exception_is_reported_as_error_not_raised(monkeypatch, fn, arg):
     def fake_timeout(func, *a, **kw):
         raise ValueError("sympy blew up")
-    monkeypatch.setattr("modules.transforms.run_with_timeout", fake_timeout)
+    monkeypatch.setattr("math_rep.modules.transforms.run_with_timeout", fake_timeout)
     result = fn(arg)
     assert result.output_expr is None
     assert "could not compute" in result.error
@@ -97,7 +97,7 @@ def test_generic_compute_exception_is_reported_as_error_not_raised(monkeypatch, 
 def test_round_trip_not_attempted_when_inverse_raises(monkeypatch):
     def fake_ilt(*a, **kw):
         raise ValueError("cannot invert")
-    monkeypatch.setattr("modules.transforms.sp.inverse_laplace_transform", fake_ilt)
+    monkeypatch.setattr("math_rep.modules.transforms.sp.inverse_laplace_transform", fake_ilt)
     verified, method, detail = _round_trip_verify("laplace", sp.exp(-t), 1 / (s + 1), t, s)
     assert verified is False
     assert method == "not attempted"
@@ -124,7 +124,7 @@ def test_round_trip_numeric_sampling_succeeds_on_negligible_difference(monkeypat
 
     def fake_ilt(*a, **kw):
         return original + sp.Float(1e-10) * sp.sin(t)
-    monkeypatch.setattr("modules.transforms.sp.inverse_laplace_transform", fake_ilt)
+    monkeypatch.setattr("math_rep.modules.transforms.sp.inverse_laplace_transform", fake_ilt)
     verified, method, detail = _round_trip_verify("laplace", original, 1 / (s + 1), t, s)
     assert verified is True
     assert method == "numeric sampling"
@@ -135,7 +135,7 @@ def test_round_trip_numeric_sampling_reports_genuine_disagreement(monkeypatch):
 
     def fake_ilt(*a, **kw):
         return original + 1  # a real, non-negligible offset
-    monkeypatch.setattr("modules.transforms.sp.inverse_laplace_transform", fake_ilt)
+    monkeypatch.setattr("math_rep.modules.transforms.sp.inverse_laplace_transform", fake_ilt)
     verified, method, detail = _round_trip_verify("laplace", original, 1 / (s + 1), t, s)
     assert verified is False
     assert method == "numeric sampling"
@@ -152,7 +152,7 @@ def test_round_trip_comparison_failure_when_result_has_a_stray_symbol(monkeypatc
 
     def fake_ilt(*a, **kw):
         return original + stray
-    monkeypatch.setattr("modules.transforms.sp.inverse_laplace_transform", fake_ilt)
+    monkeypatch.setattr("math_rep.modules.transforms.sp.inverse_laplace_transform", fake_ilt)
     verified, method, detail = _round_trip_verify("laplace", original, 1 / (s + 1), t, s)
     assert verified is False
     assert method == "not attempted"

@@ -2,7 +2,7 @@
 the heat/wave equations on a finite interval via Fourier sine series."""
 import sympy as sp
 
-from modules.pde_utils import solve_first_order_pde, solve_heat_equation_dirichlet, solve_wave_equation_dirichlet
+from math_rep.modules.pde_utils import solve_first_order_pde, solve_heat_equation_dirichlet, solve_wave_equation_dirichlet
 
 
 # ---------------------------------------------------------------- first-order (general)
@@ -122,7 +122,7 @@ def test_heat_equation_neumann_long_time_limit_is_average_temperature():
     to the average of its initial temperature distribution, not decay
     to zero -- this is the key physical difference from the Dirichlet
     case and a genuine correctness check, not just a residual check."""
-    from modules.pde_utils import solve_heat_equation_neumann
+    from math_rep.modules.pde_utils import solve_heat_equation_neumann
     result = solve_heat_equation_neumann("x*(1-x)", length=1.0, alpha=0.5)
     x = sp.Symbol("x", positive=True)
     t = sp.Symbol("t", positive=True)
@@ -138,7 +138,7 @@ def test_wave_equation_neumann_rigid_translation_from_uniform_velocity():
     force at the k=0 mode must translate rigidly at that velocity (u =
     v0 * t), not oscillate -- a real physical prediction, not just an
     identity check."""
-    from modules.pde_utils import solve_wave_equation_neumann
+    from math_rep.modules.pde_utils import solve_wave_equation_neumann
     result = solve_wave_equation_neumann("0", "2", length=1.0, wave_speed=1.0)
     t = sp.Symbol("t", positive=True)
     assert result.error is None
@@ -147,14 +147,14 @@ def test_wave_equation_neumann_rigid_translation_from_uniform_velocity():
 
 
 def test_heat_equation_neumann_parse_error():
-    from modules.pde_utils import solve_heat_equation_neumann
+    from math_rep.modules.pde_utils import solve_heat_equation_neumann
     result = solve_heat_equation_neumann("not @@ valid")
     assert result.error is not None
 
 
 # ---------------------------------------------------------------- Robin BCs
 def test_heat_equation_robin_converges_and_satisfies_pde():
-    from modules.pde_utils import solve_heat_equation_robin
+    from math_rep.modules.pde_utils import solve_heat_equation_robin
     result = solve_heat_equation_robin("x*(1-x)", length=1.0, alpha=1.0, robin_coefficient=2.0)
     assert result.error is None
     assert result.pde_residual_zero
@@ -168,7 +168,7 @@ def test_heat_equation_robin_eigenvalues_are_not_multiples_of_pi():
     spaced multiples of pi/L -- this pins down that the numeric
     eigenvalue solver is actually being used, not accidentally falling
     back to a Dirichlet-style closed form."""
-    from modules.pde_utils import _robin_eigenvalues
+    from math_rep.modules.pde_utils import _robin_eigenvalues
     eigenvalues = _robin_eigenvalues(L=1.0, h=2.0, n_modes=3)
     import math
     for lam in eigenvalues:
@@ -176,14 +176,14 @@ def test_heat_equation_robin_eigenvalues_are_not_multiples_of_pi():
 
 
 def test_heat_equation_robin_parse_error():
-    from modules.pde_utils import solve_heat_equation_robin
+    from math_rep.modules.pde_utils import solve_heat_equation_robin
     result = solve_heat_equation_robin("not @@ valid")
     assert result.error is not None
 
 
 # ---------------------------------------------------------------- Laplace's equation
 def test_laplace_rectangle_single_side_boundary_recovered():
-    from modules.pde_utils import solve_laplace_rectangle
+    from math_rep.modules.pde_utils import solve_laplace_rectangle
     result = solve_laplace_rectangle(bottom="x*(1-x)", width=1.0, height=1.0)
     x = sp.Symbol("x", positive=True)
     y = sp.Symbol("y", positive=True)
@@ -197,7 +197,7 @@ def test_laplace_rectangle_single_side_boundary_recovered():
 
 
 def test_laplace_rectangle_all_zero_boundaries_gives_zero_solution():
-    from modules.pde_utils import solve_laplace_rectangle
+    from math_rep.modules.pde_utils import solve_laplace_rectangle
     result = solve_laplace_rectangle()
     assert result.error is None
     assert result.solution == 0
@@ -205,7 +205,7 @@ def test_laplace_rectangle_all_zero_boundaries_gives_zero_solution():
 
 
 def test_laplace_rectangle_parse_error():
-    from modules.pde_utils import solve_laplace_rectangle
+    from math_rep.modules.pde_utils import solve_laplace_rectangle
     result = solve_laplace_rectangle(bottom="not @@ valid")
     assert result.error is not None
 
@@ -217,7 +217,7 @@ def test_finite_difference_matches_known_exact_poisson_solution_on_disk():
     check the finite-difference solver's answer can be measured against,
     not just an internal residual check."""
     import numpy as np
-    from modules.pde_utils import solve_pde_finite_difference_2d
+    from math_rep.modules.pde_utils import solve_pde_finite_difference_2d
     result = solve_pde_finite_difference_2d(
         source_str="-4", boundary_value_str="0", domain_predicate_str="x**2+y**2<=1",
         x_range=(-1.2, 1.2), y_range=(-1.2, 1.2), nx=41, ny=41)
@@ -233,7 +233,7 @@ def test_finite_difference_accuracy_improves_with_resolution():
     solution above should shrink as the grid is refined, confirming
     this isn't just coincidentally close at one resolution."""
     import numpy as np
-    from modules.pde_utils import solve_pde_finite_difference_2d
+    from math_rep.modules.pde_utils import solve_pde_finite_difference_2d
     errors = []
     for n in (21, 81):
         result = solve_pde_finite_difference_2d(
@@ -246,13 +246,13 @@ def test_finite_difference_accuracy_improves_with_resolution():
 
 
 def test_finite_difference_empty_domain_reports_error_not_crash():
-    from modules.pde_utils import solve_pde_finite_difference_2d
+    from math_rep.modules.pde_utils import solve_pde_finite_difference_2d
     result = solve_pde_finite_difference_2d(domain_predicate_str="x>100")
     assert result.error is not None
 
 
 def test_finite_difference_parse_error():
-    from modules.pde_utils import solve_pde_finite_difference_2d
+    from math_rep.modules.pde_utils import solve_pde_finite_difference_2d
     result = solve_pde_finite_difference_2d(source_str="not @@ valid")
     assert result.error is not None
 
@@ -264,7 +264,7 @@ def test_2d_heat_matches_known_analytic_solution():
     independent check of the time-stepping scheme against a known
     closed form, not just an internal residual."""
     import numpy as np
-    from modules.pde_utils import solve_heat_equation_2d_dirichlet
+    from math_rep.modules.pde_utils import solve_heat_equation_2d_dirichlet
 
     result = solve_heat_equation_2d_dirichlet(
         "sin(pi*x)*sin(pi*y)", "0", x_range=(0, 1), y_range=(0, 1),
@@ -283,7 +283,7 @@ def test_2d_heat_accuracy_improves_with_resolution():
     analytic solution more closely, confirming the scheme is genuinely
     converging rather than coincidentally close at one resolution."""
     import numpy as np
-    from modules.pde_utils import solve_heat_equation_2d_dirichlet
+    from math_rep.modules.pde_utils import solve_heat_equation_2d_dirichlet
 
     errors = []
     for n in (21, 61):
@@ -302,7 +302,7 @@ def test_2d_heat_relaxes_toward_fixed_boundary_value():
     comparison above: starting uniformly at zero with the boundary
     fixed at a nonzero value, the interior must warm toward that value
     over time, not stay at zero or diverge."""
-    from modules.pde_utils import solve_heat_equation_2d_dirichlet
+    from math_rep.modules.pde_utils import solve_heat_equation_2d_dirichlet
 
     result = solve_heat_equation_2d_dirichlet(
         "0", "5", x_range=(0, 1), y_range=(0, 1), alpha=1.0, t_max=2.0, nx=21, ny=21)
@@ -315,13 +315,13 @@ def test_2d_heat_relaxes_toward_fixed_boundary_value():
 
 
 def test_2d_heat_parse_error_reported_honestly():
-    from modules.pde_utils import solve_heat_equation_2d_dirichlet
+    from math_rep.modules.pde_utils import solve_heat_equation_2d_dirichlet
     result = solve_heat_equation_2d_dirichlet("not @@ valid", "0")
     assert result.error is not None
 
 
 def test_2d_heat_frames_and_times_have_matching_length():
-    from modules.pde_utils import solve_heat_equation_2d_dirichlet
+    from math_rep.modules.pde_utils import solve_heat_equation_2d_dirichlet
     result = solve_heat_equation_2d_dirichlet("x*(1-x)*y*(1-y)", "0", t_max=0.05, nx=21, ny=21)
     assert result.error is None
     assert len(result.frames) == len(result.times)

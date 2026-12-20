@@ -332,8 +332,8 @@ if _os.environ.get("MRS_AUDIT_FIGURES"):
         return _os.environ.get("PYTEST_CURRENT_TEST", "?").split(" ")[0]
 
     _subplots.make_subplots = _recording_make_subplots
-    for _mod in ("modules.plotter", "modules.sm_plots", "modules.discover_plots", "modules.showcase_plots", "modules.mcmc_plots", "modules.circuits_plots",
-                 "modules.dynamics_plots", "modules.chemistry_plots", "modules.quantum_plots", "modules.waves_plots"):
+    for _mod in ("math_rep.modules.plotter", "math_rep.modules.sm_plots", "math_rep.modules.discover_plots", "math_rep.modules.showcase_plots", "math_rep.modules.mcmc_plots", "math_rep.modules.circuits_plots",
+                 "math_rep.modules.dynamics_plots", "math_rep.modules.chemistry_plots", "math_rep.modules.quantum_plots", "math_rep.modules.waves_plots"):
         try:
             __import__(_mod)
             if hasattr(__import__(_mod, fromlist=["x"]), "make_subplots"):
@@ -345,7 +345,7 @@ if _os.environ.get("MRS_AUDIT_FIGURES"):
 def pytest_terminal_summary(terminalreporter):
     if not _os.environ.get("MRS_AUDIT_FIGURES"):
         return
-    from modules import layout_audit
+    from math_rep.modules import layout_audit
     seen: dict[tuple, str] = {}
     for test, fig in _AUDITED:
         layout_audit.fit_subplot_titles(fig)                      # as ui.a11y.show_figure does before drawing

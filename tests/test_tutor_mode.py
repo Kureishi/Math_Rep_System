@@ -1,6 +1,6 @@
 """Tests for modules/tutor_mode.py -- final-answer guess grading."""
-from modules.tutor_mode import check_final_answer_guess
-from modules.verifier import VerificationReport
+from math_rep.modules.tutor_mode import check_final_answer_guess
+from math_rep.modules.verifier import VerificationReport
 
 
 def test_exact_correct_guess():

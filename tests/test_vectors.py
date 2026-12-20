@@ -1,7 +1,7 @@
 import sympy as sp
 
-from modules.equation_engine import build_model
-from modules.vector_utils import (
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.vector_utils import (
     make_vector, dot, cross, magnitude, unit_vector, angle_between,
     angle_between_deg, distance, make_point, vector_summary,
 )
@@ -88,7 +88,7 @@ def test_vector_summary_missing_component_returns_none():
 
 
 def test_build_vector_plot_2d_and_3d():
-    from modules.plotter import build_vector_plot
+    from math_rep.modules.plotter import build_vector_plot
     fig2d = build_vector_plot([("F", [3.0, 4.0]), ("d", [5.0, 1.0])])
     assert len(fig2d.data) == 2
     fig3d = build_vector_plot([("F", [1.0, 2.0, 3.0])])
@@ -96,7 +96,7 @@ def test_build_vector_plot_2d_and_3d():
 
 
 def test_build_vector_plot_rejects_bad_dimension():
-    from modules.plotter import build_vector_plot
+    from math_rep.modules.plotter import build_vector_plot
     try:
         build_vector_plot([("F", [1.0])])
         assert False, "expected a ValueError for a 1D vector"
@@ -105,7 +105,7 @@ def test_build_vector_plot_rejects_bad_dimension():
 
 
 def test_snapshot_vector_plot_2d_and_3d_produce_png_bytes():
-    from modules.plot_snapshot import snapshot_vector_plot
+    from math_rep.modules.plot_snapshot import snapshot_vector_plot
     png2d = snapshot_vector_plot([("F", [3.0, 4.0]), ("d", [5.0, 1.0])])
     assert png2d.startswith(b"\x89PNG")
     png3d = snapshot_vector_plot([("F", [1.0, 2.0, 3.0])])

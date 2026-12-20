@@ -4,9 +4,9 @@ import math
 import numpy as np
 import pytest
 
-from modules import gr_cones as gc
-from modules import gr_geodesics as gg
-from modules.gr_metrics import GRInputError, preset
+from math_rep.modules import gr_cones as gc
+from math_rep.modules import gr_geodesics as gg
+from math_rep.modules.gr_metrics import GRInputError, preset
 
 
 def test_cone_edges_of_the_flat_2_metric_are_45_degrees():

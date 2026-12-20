@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from modules import cc_common as cc
+from math_rep.modules import cc_common as cc
 
 T = np.linspace(0, 100, 2000)
 

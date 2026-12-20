@@ -4,9 +4,9 @@ from datetime import date, timedelta
 
 import pytest
 
-from modules import practice as pr
-from modules import problem_sets as ps
-from modules.problem_library import LIBRARY, LIBRARY_CONCEPTS
+from math_rep.modules import practice as pr
+from math_rep.modules import problem_sets as ps
+from math_rep.modules.problem_library import LIBRARY, LIBRARY_CONCEPTS
 
 D0 = date(2026, 3, 2)                      # a Monday
 KIN_TEXT, KIN_RAW = LIBRARY["Constant acceleration (kinematics)"]

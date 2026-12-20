@@ -5,13 +5,13 @@ from pathlib import Path
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from modules import optional_deps, pipeline
-from modules import report_export as rx
-from modules.llm_client import LLMText, LMStudioClient
+from math_rep.modules import optional_deps, pipeline
+from math_rep.modules import report_export as rx
+from math_rep.modules.llm_client import LLMText, LMStudioClient
 from tests.conftest import KINEMATICS_JSON, FakeClient
 from tests.report_helpers import kinematics_ctx
 
-APP = str(Path(__file__).parent.parent / "app.py")
+APP = str(Path(__file__).parent.parent / "math_rep" / "app.py")
 
 
 @pytest.fixture
@@ -45,7 +45,7 @@ def test_an_import_error_is_explained_with_the_package_that_fixes_it():
 
 
 def test_every_registered_module_maps_to_a_requirements_line():
-    reqs = {r[0].lower() for r in __import__("modules.health", fromlist=["x"]).parse_requirements(Path(__file__).parent.parent / "requirements.txt")}
+    reqs = {r[0].lower() for r in __import__("math_rep.modules.health", fromlist=["x"]).parse_requirements(Path(__file__).parent.parent / "requirements.txt")}
     for d in optional_deps.DEPS:
         assert d.dist.lower() in reqs, d
 
@@ -55,7 +55,7 @@ def test_every_registered_module_maps_to_a_requirements_line():
 @pytest.mark.parametrize("package, fmt", [("docx", "docx"), ("pptx", "pptx"), ("fpdf", "pdf")])
 def test_a_missing_report_package_disables_only_its_format(without, package, fmt):
     without(package)
-    for mod in ("modules.report_office", "modules.exporter", "modules.report_export"):         # importing must still work
+    for mod in ("math_rep.modules.report_office", "math_rep.modules.exporter", "math_rep.modules.report_export"):         # importing must still work
         __import__(mod)
     avail = rx.format_availability()
     assert avail[fmt][0] is False and f"pip install" in avail[fmt][1]
@@ -69,7 +69,7 @@ def test_a_missing_report_package_disables_only_its_format(without, package, fmt
 
 def test_the_builders_themselves_raise_a_clear_import_error(without, monkeypatch):
     without("docx", "pptx", "fpdf")
-    from modules import exporter, report_office
+    from math_rep.modules import exporter, report_office
     for module, name in ((report_office, "Document"), (report_office, "Presentation"), (exporter, "FPDF")):     # forget what an earlier test already loaded
         monkeypatch.setattr(module, name, None)
     with pytest.raises(ImportError, match="python-docx"):
@@ -106,7 +106,7 @@ def test_the_results_still_show_when_python_docx_is_not_installed(without):
 
 
 def test_one_failing_panel_shows_a_notice_and_the_rest_still_render(monkeypatch):
-    import ui.results as results
+    import math_rep.ui.results as results
 
     def boom(model):
         raise ValueError("matrix exploded")
@@ -120,7 +120,7 @@ def test_one_failing_panel_shows_a_notice_and_the_rest_still_render(monkeypatch)
 
 
 def test_a_missing_package_in_a_panel_names_the_pip_command(monkeypatch):
-    import ui.results as results
+    import math_rep.ui.results as results
 
     def boom(*a, **k):
         raise ModuleNotFoundError("No module named 'pptx'", name="pptx")
@@ -133,7 +133,7 @@ def test_a_missing_package_in_a_panel_names_the_pip_command(monkeypatch):
 def test_streamlits_own_control_flow_passes_through_the_guards():
     def page():
         import streamlit as st
-        from ui.safe import guarded, run_panel
+        from math_rep.ui.safe import guarded, run_panel
         with guarded("a panel"):
             st.write("before")
             st.stop()
@@ -146,7 +146,7 @@ def test_streamlits_own_control_flow_passes_through_the_guards():
 def test_run_panel_returns_its_default_on_failure_and_its_value_otherwise():
     def page():
         import streamlit as st
-        from ui.safe import run_panel
+        from math_rep.ui.safe import run_panel
         st.write(str(run_panel("fine", lambda x: x * 2, 21)))
         st.write(run_panel("broken", lambda: 1 / 0, default="fallback"))
     at = AppTest.from_function(page, default_timeout=30).run()
@@ -157,7 +157,7 @@ def test_run_panel_returns_its_default_on_failure_and_its_value_otherwise():
 
 class _EmptyReplyClient(FakeClient):
     def chat(self, system, user, temperature=0.0, json_mode=False, model=None):
-        from modules.llm_client import LLMOutputError
+        from math_rep.modules.llm_client import LLMOutputError
         raise LLMOutputError("The model returned an empty response (no text content) -- try again or check LM Studio's loaded model.", raw_output="", kind="empty",
                               diagnostics={"finish_reason": "length", "completion_tokens": 2048, "max_tokens": 2048, "reasoning_chars": 0, "model": "m"})
 
@@ -196,7 +196,7 @@ def test_a_connection_failure_mid_solve_is_explained_not_a_traceback(monkeypatch
 
 
 def test_history_failing_does_not_cost_the_result(monkeypatch):
-    from modules import history
+    from math_rep.modules import history
 
     class Good(FakeClient):
         pass
@@ -227,14 +227,14 @@ def test_a_derivation_failure_still_raises_and_is_tagged_with_its_stage():
     class Prose(FakeClient):
         def chat(self, *a, **k):
             return LLMText("I think the answer is 2.")
-    from modules.llm_client import LLMOutputError
+    from math_rep.modules.llm_client import LLMOutputError
     with pytest.raises(LLMOutputError) as info:
         pipeline.run_pipeline(Prose(payload_json=KINEMATICS_JSON, final_answers={}), "x")
     assert info.value.pipeline_stage == "Deriving equations from the problem statement..."
 
 
 def test_batch_rows_get_the_explanation_and_the_first_fix():
-    from modules.batch_solver import solve_one
+    from math_rep.modules.batch_solver import solve_one
     r = solve_one(_EmptyReplyClient(payload_json=KINEMATICS_JSON, final_answers={}), 0, "x")
     assert r.error and "empty reply" in r.error and "Try:" in r.error and "Max response tokens" in r.error
 

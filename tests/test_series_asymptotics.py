@@ -2,7 +2,7 @@
 asymptotic expansions, standalone from the LLM-extraction pipeline."""
 import sympy as sp
 
-from modules.series_asymptotics import taylor_series, asymptotic_expansion
+from math_rep.modules.series_asymptotics import taylor_series, asymptotic_expansion
 
 
 # ---------------------------------------------------------------- taylor
@@ -83,9 +83,9 @@ def test_taylor_series_parse_error():
 # ---------------------------------------------------------------- _verify_expansion branches
 import pytest
 
-import modules.series_asymptotics as sa
-from modules.series_asymptotics import _verify_expansion
-from modules.timeout_utils import ComputationTimeoutError
+import math_rep.modules.series_asymptotics as sa
+from math_rep.modules.series_asymptotics import _verify_expansion
+from math_rep.modules.timeout_utils import ComputationTimeoutError
 
 _x = sp.Symbol("x")
 _k = sp.Symbol("k")

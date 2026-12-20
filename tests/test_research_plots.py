@@ -1,9 +1,9 @@
-from modules.equation_engine import build_model
-from modules.plotter import (
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.plotter import (
     build_plot, build_fit_plot, build_contour_plot, build_overlay_plot,
     build_chain_sweep_plot, build_spread_plot, build_histogram_plot, build_sweep_heatmap,
 )
-from modules.plot_snapshot import (
+from math_rep.modules.plot_snapshot import (
     snapshot_line_plot, snapshot_fit_plot, snapshot_contour_plot, snapshot_overlay_plot,
     snapshot_chain_sweep_plot, snapshot_spread_plot, snapshot_histogram_plot, snapshot_sweep_heatmap,
 )

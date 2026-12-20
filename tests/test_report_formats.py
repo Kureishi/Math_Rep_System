@@ -11,12 +11,12 @@ from docx import Document
 from pptx import Presentation
 from pypdf import PdfReader
 
-from modules import exporter
-from modules.report_content import PRESETS, SECTION_TITLES, build_sections
-from modules.report_export import FORMAT_KEYS, FORMATS, expected_file, render_export, available_sections
-from modules.report_html import count_live_figures, latex_to_svg, render_html
-from modules.report_office import render_docx, render_pptx
-from modules.report_tex import looks_balanced, package_tex, render_tex, tex_text
+from math_rep.modules import exporter
+from math_rep.modules.report_content import PRESETS, SECTION_TITLES, build_sections
+from math_rep.modules.report_export import FORMAT_KEYS, FORMATS, expected_file, render_export, available_sections
+from math_rep.modules.report_html import count_live_figures, latex_to_svg, render_html
+from math_rep.modules.report_office import render_docx, render_pptx
+from math_rep.modules.report_tex import looks_balanced, package_tex, render_tex, tex_text
 from tests.report_helpers import PNG, full_extras, kinematics_ctx, linear_system_ctx, snapshot
 
 

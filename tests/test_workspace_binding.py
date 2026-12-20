@@ -3,9 +3,9 @@ import json
 
 import pytest
 
-from modules.equation_engine import build_model
-from modules.pipeline import extract_and_verify
-from modules.workspace import Workspace, WorkspaceEntry, bind_workspace_values, references_workspace_value
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.pipeline import extract_and_verify
+from math_rep.modules.workspace import Workspace, WorkspaceEntry, bind_workspace_values, references_workspace_value
 from tests.conftest import FakeClient
 
 TEXT = "Using the acceleration ('a' in workspace) from before, how far would the car travel in 10 seconds instead of 6?"
@@ -101,14 +101,14 @@ def test_the_whole_pipeline_solves_the_follow_up_even_when_the_model_ignores_the
     derived = extract_and_verify(client, TEXT, known_context=ws.as_context_string(), workspace_entries=dict(ws.entries), max_retries=0)
     a = next(v for v in derived.model.variables if v.symbol == "a")
     assert a.known_value == 2.0
-    from modules.solver import compute_steps
+    from math_rep.modules.solver import compute_steps
     steps = compute_steps(derived.model)["d"]
     assert any(s.description == "Numeric result" and s.expression.startswith("d = 180") for s in steps)
 
 
 def test_the_extraction_prompt_tells_the_model_to_use_a_new_value_over_an_old_one():
     client = FakeClient(payload_json=json.dumps(IGNORED))
-    from modules.equation_engine import extract_model
+    from math_rep.modules.equation_engine import extract_model
     extract_model(client, TEXT, known_context="- a = 2 m/s^2")
     user = client.calls[0][1]
     assert "NEW value" in user and "instead of 6" in user and "- a = 2 m/s^2" in user
@@ -118,9 +118,9 @@ def test_the_variables_panel_says_which_value_came_from_the_workspace():
     from streamlit.testing.v1 import AppTest
 
     def page():
-        from modules.workspace import WorkspaceEntry, bind_workspace_values
+        from math_rep.modules.workspace import WorkspaceEntry, bind_workspace_values
         from tests.test_workspace_binding import ENTRIES, TEXT, _model
-        from ui.results.summary import render_variables
+        from math_rep.ui.results.summary import render_variables
         model = _model()
         bind_workspace_values(model, ENTRIES, TEXT)
         render_variables(model)
@@ -134,7 +134,7 @@ def test_the_variables_panel_says_which_value_came_from_the_workspace():
 
 # ------------------------------------------------------------------------------------------ follow-ups: "the car from before, 10 seconds instead of 6"
 
-from modules.workspace import bind_earlier_values, earlier_context, earlier_entries, is_follow_up   # noqa: E402
+from math_rep.modules.workspace import bind_earlier_values, earlier_context, earlier_entries, is_follow_up   # noqa: E402
 
 FOLLOW_UP = "Using the acceleration from before, how far would the car travel in 10 seconds instead of 6?"
 
@@ -216,8 +216,8 @@ def test_the_whole_app_solves_the_follow_up_after_the_first_problem():
     import tempfile
     from pathlib import Path
     from streamlit.testing.v1 import AppTest
-    from modules import history, practice
-    import modules.llm_client as lc
+    from math_rep.modules import history, practice
+    import math_rep.modules.llm_client as lc
     tmp = Path(tempfile.mkdtemp())
     current = {"payload": json.dumps(FIRST)}
 
@@ -230,7 +230,7 @@ def test_the_whole_app_solves_the_follow_up_after_the_first_problem():
     real = lc.LMStudioClient
     lc.LMStudioClient = C                                         # type: ignore[misc,assignment]
     try:
-        at = AppTest.from_file(str(Path(__file__).resolve().parent.parent / "app.py"), default_timeout=180)
+        at = AppTest.from_file(str(Path(__file__).resolve().parent.parent / "math_rep" / "app.py"), default_timeout=180)
         at.run()
         at.text_area[0].set_value("A car accelerates uniformly from 8 m/s to 20 m/s over 6 seconds. Find a and d.").run()
         next(b for b in at.button if "Represent & Solve" in b.label).click().run()
@@ -253,7 +253,7 @@ def test_the_whole_app_solves_the_follow_up_after_the_first_problem():
 
 def _variables_page():
     import streamlit as st
-    from ui.results.summary import render_variables
+    from math_rep.ui.results.summary import render_variables
     render_variables(st.session_state["m"])
 
 

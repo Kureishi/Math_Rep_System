@@ -10,7 +10,7 @@ cross-check doesn't require installing it."""
 import numpy as np
 import pytest
 
-from modules.statistical_inference import (
+from math_rep.modules.statistical_inference import (
     regression_inference, residual_diagnostics, bayesian_linear_regression,
     compare_polynomial_degrees,
 )

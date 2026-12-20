@@ -1,6 +1,6 @@
-from modules.equation_engine import build_model
-from modules.solver import SolutionStep
-from modules.step_explainer import explain_step
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.solver import SolutionStep
+from math_rep.modules.step_explainer import explain_step
 
 
 def _model():

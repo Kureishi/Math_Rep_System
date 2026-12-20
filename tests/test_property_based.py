@@ -10,9 +10,9 @@ input generation can actually stress-test something real.
 import sympy as sp
 from hypothesis import given, strategies as st, settings, assume
 
-from modules.ode_utils import _defined_function
-from modules.tensor_calculus import _is_exactly_zero
-from modules.statistical_inference import regression_inference, compare_polynomial_degrees
+from math_rep.modules.ode_utils import _defined_function
+from math_rep.modules.tensor_calculus import _is_exactly_zero
+from math_rep.modules.statistical_inference import regression_inference, compare_polynomial_degrees
 
 
 # --------------------------------------------------------------------- _defined_function

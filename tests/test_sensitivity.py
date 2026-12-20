@@ -1,9 +1,9 @@
 import pytest
 import sympy as sp
 
-from modules.equation_engine import build_model
-from modules.sensitivity import sweep_input, tornado_analysis
-from modules.verifier import _known_substitutions
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.sensitivity import sweep_input, tornado_analysis
+from math_rep.modules.verifier import _known_substitutions
 
 
 def _kinematics_model():

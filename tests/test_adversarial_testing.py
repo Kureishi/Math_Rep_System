@@ -1,7 +1,7 @@
 import pytest
 
-from modules.equation_engine import build_model
-from modules.adversarial_testing import (
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.adversarial_testing import (
     generate_edge_cases, run_edge_case, run_adversarial_suite, EdgeCaseVariant,
 )
 
@@ -146,7 +146,7 @@ def test_timeout_status_is_a_recognized_outcome(monkeypatch):
     system timing -- verifies the timeout branch is wired correctly,
     not just theoretically reachable."""
     import time
-    import modules.adversarial_testing as at_module
+    import math_rep.modules.adversarial_testing as at_module
     monkeypatch.setattr(at_module, "EDGE_CASE_TIMEOUT_SECONDS", 0.05)
 
     def _slow_solve(sample_model, target):

@@ -3,8 +3,8 @@ import numpy as np
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from modules import discover as dc
-from modules import discover_plots as dp
+from math_rep.modules import discover as dc
+from math_rep.modules import discover_plots as dp
 from tests.test_ui_smoke import _app
 
 MODE = "🧭 Discover equations"

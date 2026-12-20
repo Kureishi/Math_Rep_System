@@ -7,14 +7,14 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # Functions that contain both calls but never rerun AFTER the toast on the same path (checked by hand): the toast is in a branch of its own.
 ALLOWED = {
-    ("ui/common.py", "render_template_bar"),            # the toast is in the "Save" branch; the rerun is in the "Load" branch
-    ("ui/word_problem.py", "render_word_problem_page"),  # the toast is shown AFTER the rerun that follows a solve (the status box is parked in session_state for it)
+    ("math_rep/ui/common.py", "render_template_bar"),            # the toast is in the "Save" branch; the rerun is in the "Load" branch
+    ("math_rep/ui/word_problem.py", "render_word_problem_page"),  # the toast is shown AFTER the rerun that follows a solve (the status box is parked in session_state for it)
 }
 
 
 def _offenders() -> list[tuple[str, str]]:
     out = []
-    for path in sorted([*(ROOT / "ui").rglob("*.py"), ROOT / "app.py"]):
+    for path in sorted([*(ROOT / "math_rep" / "ui").rglob("*.py"), ROOT / "math_rep" / "app.py"]):
         for fn in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 continue
@@ -32,7 +32,7 @@ def test_no_function_shows_a_toast_and_then_reruns():
 
 def test_a_flashed_toast_survives_until_the_next_run(monkeypatch):
     import streamlit as st
-    from ui import actions
+    from math_rep.ui import actions
     shown = []
     monkeypatch.setattr(st, "session_state", {})
     monkeypatch.setattr(st, "toast", lambda text, icon=None: shown.append((text, icon)))

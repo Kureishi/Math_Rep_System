@@ -6,10 +6,10 @@ import numpy as np
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from modules import gpu, palette
-from modules import sm_lattice as lat
-from modules import sm_randommatrix as rm
-from ui import theme
+from math_rep.modules import gpu, palette
+from math_rep.modules import sm_lattice as lat
+from math_rep.modules import sm_randommatrix as rm
+from math_rep.ui import theme
 from tests.test_ui_smoke import _app
 
 ROOT = str(Path(__file__).resolve().parent.parent)
@@ -18,7 +18,7 @@ FAKE = gpu.Backend(np, "Pretend GPU", True, "numpy")
 CHART = f'''
 import sys; sys.path.insert(0, {ROOT!r})
 import streamlit as st, plotly.graph_objects as go
-from ui.a11y import show_figure
+from math_rep.ui.a11y import show_figure
 fig = go.Figure(go.Scatter(x=[0, 1, 2], y=[1, 3, 2], name="demo"))
 fig.update_layout(title="Demo chart", xaxis_title="t", yaxis_title="value")
 show_figure(fig, width="stretch", **ALT)
@@ -69,7 +69,7 @@ def test_a_custom_description_replaces_the_generated_one_and_cannot_inject_marku
 def test_the_chart_follows_streamlits_dark_theme(monkeypatch):
     """The theme comes from Streamlit itself (st.context.theme.type); the app's own 🌙 checkbox no longer exists."""
     light = layout(chart_app())["template"]["layout"]
-    src = CHART.replace("from ui.a11y import show_figure", "import ui.a11y as _a\n_orig = _a.is_dark\n_a.is_dark = lambda: True\nfrom ui.a11y import show_figure") + "\n_a.is_dark = _orig\n"
+    src = CHART.replace("from math_rep.ui.a11y import show_figure", "import math_rep.ui.a11y as _a\n_orig = _a.is_dark\n_a.is_dark = lambda: True\nfrom math_rep.ui.a11y import show_figure") + "\n_a.is_dark = _orig\n"
     at = AppTest.from_string(src.replace("**ALT", "**{}"), default_timeout=60)
     at.run()
     assert not at.exception
@@ -79,7 +79,7 @@ def test_the_chart_follows_streamlits_dark_theme(monkeypatch):
 
 def test_switching_theme_does_not_damage_a_figure_that_is_reused():
     import plotly.graph_objects as go
-    from ui import a11y
+    from math_rep.ui import a11y
     fig = go.Figure(go.Scatter(x=[1, 2, 3], y=[3, 2, 1]))
     for dark in (False, True, False):
         palette.apply_theme(fig, dark)
@@ -92,7 +92,7 @@ def test_show_figure_returns_the_selection_state_that_click_to_act_depends_on():
     script = f'''
 import sys; sys.path.insert(0, {ROOT!r})
 import streamlit as st, plotly.graph_objects as go
-from ui.a11y import show_figure
+from math_rep.ui.a11y import show_figure
 event = show_figure(go.Figure(go.Bar(x=["a", "b"], y=[1, 2])), key="pick", on_select="rerun", selection_mode=("points",))
 st.write("got-selection-object" if event is not None and hasattr(event, "selection") else "got-nothing")
 '''
@@ -141,7 +141,7 @@ def test_badges_carry_their_kind_as_a_class_and_use_the_accessible_colours():
 def chip_text(name):
     at = AppTest.from_string(f'''
 import sys; sys.path.insert(0, {ROOT!r})
-from ui.theme import backend_chip
+from math_rep.ui.theme import backend_chip
 backend_chip({name!r})
 ''')
     at.run()

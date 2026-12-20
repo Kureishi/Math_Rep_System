@@ -3,8 +3,8 @@ import time
 
 import pytest
 
-from modules import health, history, practice, templates
-from modules.llm_client import pick_embedding_model
+from math_rep.modules import health, history, practice, templates
+from math_rep.modules.llm_client import pick_embedding_model
 
 
 class FakeClient:

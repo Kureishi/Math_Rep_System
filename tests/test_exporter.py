@@ -1,9 +1,9 @@
 import json
 
-from modules.equation_engine import build_model
-from modules.verifier import verify
-from modules.solver import compute_steps
-from modules.exporter import build_markdown, build_pdf_bytes, _safe
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.verifier import verify
+from math_rep.modules.solver import compute_steps
+from math_rep.modules.exporter import build_markdown, build_pdf_bytes, _safe
 
 
 def test_markdown_contains_key_sections(kinematics_json, fake_client_factory):
@@ -122,7 +122,7 @@ def test_markdown_includes_vector_summary():
         ],
         "equations": [], "solve_for": [], "assumptions": [],
     })
-    from modules.verifier import VerificationReport
+    from math_rep.modules.verifier import VerificationReport
     report = VerificationReport()
     md = build_markdown("force problem", model, report, {}, [])
     assert "## Vectors" in md
@@ -201,8 +201,8 @@ def test_pdf_includes_results_in_other_units(kinematics_json, fake_client_factor
 
 
 def test_build_batch_markdown_includes_summary_and_all_problems(kinematics_json, fake_client_factory):
-    from modules.batch_solver import solve_batch
-    from modules.exporter import build_batch_markdown
+    from math_rep.modules.batch_solver import solve_batch
+    from math_rep.modules.exporter import build_batch_markdown
 
     client = fake_client_factory(payload_json=kinematics_json, final_answers={"a": 2.0})
     results = solve_batch(client, ["problem one", "problem two"])
@@ -214,8 +214,8 @@ def test_build_batch_markdown_includes_summary_and_all_problems(kinematics_json,
 
 
 def test_build_batch_markdown_handles_errored_problem_gracefully():
-    from modules.batch_solver import BatchItemResult
-    from modules.exporter import build_batch_markdown
+    from math_rep.modules.batch_solver import BatchItemResult
+    from math_rep.modules.exporter import build_batch_markdown
 
     results = [BatchItemResult(index=0, problem_text="a broken problem", error="something failed")]
     md = build_batch_markdown(results)
@@ -225,8 +225,8 @@ def test_build_batch_markdown_handles_errored_problem_gracefully():
 
 
 def test_build_batch_pdf_bytes_produces_valid_multipage_pdf(kinematics_json, fake_client_factory):
-    from modules.batch_solver import solve_batch
-    from modules.exporter import build_batch_pdf_bytes
+    from math_rep.modules.batch_solver import solve_batch
+    from math_rep.modules.exporter import build_batch_pdf_bytes
     from pypdf import PdfReader
     import io
 
@@ -239,8 +239,8 @@ def test_build_batch_pdf_bytes_produces_valid_multipage_pdf(kinematics_json, fak
 
 
 def test_build_batch_pdf_bytes_skips_errored_problems_without_crashing():
-    from modules.batch_solver import BatchItemResult
-    from modules.exporter import build_batch_pdf_bytes
+    from math_rep.modules.batch_solver import BatchItemResult
+    from math_rep.modules.exporter import build_batch_pdf_bytes
 
     results = [BatchItemResult(index=0, problem_text="a broken problem", error="boom")]
     pdf_bytes = build_batch_pdf_bytes(results)

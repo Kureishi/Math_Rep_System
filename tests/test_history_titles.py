@@ -6,11 +6,11 @@ from pathlib import Path
 import pytest
 from streamlit.testing.v1 import AppTest
 
-import modules.history as history
+import math_rep.modules.history as history
 from tests.conftest import KINEMATICS_JSON, FakeClient
 from tests.report_helpers import kinematics_ctx
 
-APP = str(Path(__file__).parent.parent / "app.py")
+APP = str(Path(__file__).parent.parent / "math_rep" / "app.py")
 
 
 @pytest.fixture
@@ -99,8 +99,8 @@ def test_pickers_show_the_name_when_there_is_one_and_the_problem_start_otherwise
 
 
 def test_a_name_survives_a_project_bundle_round_trip_and_old_bundles_still_import(db, tmp_path, monkeypatch):
-    from modules import project_bundle
-    from modules.workspace import Workspace
+    from math_rep.modules import project_bundle
+    from math_rep.modules.workspace import Workspace
     entry_id = seed()
     history.rename(entry_id, "Keep this name")
     bundle = project_bundle.export_bundle(workspace_entries={})
@@ -118,7 +118,7 @@ def test_a_name_survives_a_project_bundle_round_trip_and_old_bundles_still_impor
 
 
 def test_compare_lists_entries_by_name(db):
-    from ui import compare
+    from math_rep.ui import compare
     entry_id = seed()
     history.rename(entry_id, "Named for compare")
     assert any("Named for compare" in label for label in compare._history_options())
@@ -209,7 +209,7 @@ def test_a_database_error_while_renaming_is_a_notice_not_a_crash(db, monkeypatch
 
 def test_the_history_list_shows_a_problem_the_moment_it_is_solved(db, monkeypatch):
     """The sidebar is drawn before the solve saves anything: it used to say 'No solved problems yet' until the next interaction."""
-    from modules.llm_client import LMStudioClient
+    from math_rep.modules.llm_client import LMStudioClient
     good = FakeClient(payload_json=KINEMATICS_JSON, final_answers={"a": 2.0})
     monkeypatch.setattr(LMStudioClient, "is_available", lambda self: (True, "ok"))
     monkeypatch.setattr(LMStudioClient, "list_models", lambda self: ["m"])
@@ -227,7 +227,7 @@ def test_the_history_list_shows_a_problem_the_moment_it_is_solved(db, monkeypatc
 
 
 def test_the_solved_status_box_and_the_result_survive_the_redraw(db, monkeypatch):
-    from modules.llm_client import LMStudioClient
+    from math_rep.modules.llm_client import LMStudioClient
     good = FakeClient(payload_json=KINEMATICS_JSON, final_answers={"a": 2.0})
     monkeypatch.setattr(LMStudioClient, "is_available", lambda self: (True, "ok"))
     monkeypatch.setattr(LMStudioClient, "list_models", lambda self: ["m"])
@@ -244,7 +244,7 @@ def test_the_solved_status_box_and_the_result_survive_the_redraw(db, monkeypatch
 
 
 def test_a_failed_history_save_still_shows_the_result_without_a_redraw_loop(db, monkeypatch):
-    from modules.llm_client import LMStudioClient
+    from math_rep.modules.llm_client import LMStudioClient
     good = FakeClient(payload_json=KINEMATICS_JSON, final_answers={"a": 2.0})
     monkeypatch.setattr(LMStudioClient, "is_available", lambda self: (True, "ok"))
     monkeypatch.setattr(LMStudioClient, "list_models", lambda self: ["m"])

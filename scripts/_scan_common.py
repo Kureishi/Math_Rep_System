@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from ui.build_stamp import digest   # noqa: E402
+from math_rep.ui.build_stamp import digest   # noqa: E402
 
 
 def check_server_is_current(page) -> None:

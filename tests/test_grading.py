@@ -1,8 +1,8 @@
 import pytest
 import sympy as sp
 
-from modules.equation_engine import build_model
-from modules.grading import grade_work, classify_mistake
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.grading import grade_work, classify_mistake
 
 
 def _kinematics_model():

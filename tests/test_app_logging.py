@@ -1,6 +1,6 @@
 import logging
 
-import modules.app_logging as app_logging
+import math_rep.modules.app_logging as app_logging
 
 
 def _fresh_logger(tmp_path):
@@ -73,10 +73,10 @@ def test_rotating_handler_has_size_cap_and_backups(tmp_path):
 
 def test_extract_json_logs_on_failure(tmp_path):
     _fresh_logger(tmp_path)
-    import modules.llm_client as llm_client
+    import math_rep.modules.llm_client as llm_client
     llm_client.logger = app_logging.logger
 
-    from modules.llm_client import extract_json, LLMOutputError
+    from math_rep.modules.llm_client import extract_json, LLMOutputError
     try:
         extract_json("not valid json at all")
     except LLMOutputError:
@@ -88,10 +88,10 @@ def test_extract_json_logs_on_failure(tmp_path):
 def test_run_with_timeout_logs_on_timeout(tmp_path):
     import time
     _fresh_logger(tmp_path)
-    import modules.timeout_utils as timeout_utils
+    import math_rep.modules.timeout_utils as timeout_utils
     timeout_utils.logger = app_logging.logger
 
-    from modules.timeout_utils import run_with_timeout, ComputationTimeoutError
+    from math_rep.modules.timeout_utils import run_with_timeout, ComputationTimeoutError
     try:
         run_with_timeout(lambda: time.sleep(2), timeout=0.2, label="test computation")
     except ComputationTimeoutError:

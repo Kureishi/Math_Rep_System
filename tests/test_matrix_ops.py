@@ -6,9 +6,9 @@ import numpy as np
 import pytest
 import sympy as sp
 
-from modules import matrix_catalog  # noqa: F401  (registers the operations)
-from modules.matrix_core import from_numpy
-from modules.matrix_framework import OPERATIONS, MatrixOpError, run_operation
+from math_rep.modules import matrix_catalog  # noqa: F401  (registers the operations)
+from math_rep.modules.matrix_core import from_numpy
+from math_rep.modules.matrix_framework import OPERATIONS, MatrixOpError, run_operation
 
 M = sp.Matrix
 A3 = M([[2, 1, -1], [-3, -1, 2], [-2, 1, 2]])
@@ -198,7 +198,7 @@ def test_least_squares_fits_the_textbook_line():
 # ------------------------------------------------------------------------------------------ the registry itself
 
 def test_every_registered_operation_is_declared_completely():
-    from modules.matrix_framework import CATEGORIES
+    from math_rep.modules.matrix_framework import CATEGORIES
     assert len(OPERATIONS) >= 40
     for key, op in OPERATIONS.items():
         assert op.category in CATEGORIES and op.label and len(op.description) > 15 and op.keywords is not None, key

@@ -5,13 +5,13 @@ import numpy as np
 import pytest
 import sympy as sp
 
-from modules import layout_audit, palette
-from modules import matrix_arrays as ma
-from modules import matrix_links as ml
-from modules import matrix_plots as mp
-from modules import next_steps as ns
-from modules.matrix_catalog import run_operation
-from modules.matrix_core import MatrixInputError, from_numpy
+from math_rep.modules import layout_audit, palette
+from math_rep.modules import matrix_arrays as ma
+from math_rep.modules import matrix_links as ml
+from math_rep.modules import matrix_plots as mp
+from math_rep.modules import next_steps as ns
+from math_rep.modules.matrix_catalog import run_operation
+from math_rep.modules.matrix_core import MatrixInputError, from_numpy
 
 M = sp.Matrix
 x, y = sp.symbols("x y")

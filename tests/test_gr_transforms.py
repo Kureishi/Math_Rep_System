@@ -2,9 +2,9 @@
 import pytest
 import sympy as sp
 
-from modules import gr_transforms as gt
-from modules.gr_curvature import simplify_expr
-from modules.gr_metrics import GRInputError, preset
+from math_rep.modules import gr_transforms as gt
+from math_rep.modules.gr_curvature import simplify_expr
+from math_rep.modules.gr_metrics import GRInputError, preset
 
 
 @pytest.mark.parametrize("key", ["schw_ingoing_ef", "schw_outgoing_ef", "schw_isotropic", "mink_rindler", "mink_spherical",

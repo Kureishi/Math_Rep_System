@@ -1,6 +1,6 @@
 import pytest
 
-from modules.unit_conversion import convert_value, sweep_conversions
+from math_rep.modules.unit_conversion import convert_value, sweep_conversions
 
 
 # ---------------------------------------------------------------- convert_value

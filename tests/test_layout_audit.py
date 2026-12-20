@@ -2,9 +2,9 @@
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
-from modules import layout_audit as la
-from modules import waves as wv
-from modules import waves_plots as wp
+from math_rep.modules import layout_audit as la
+from math_rep.modules import waves as wv
+from math_rep.modules import waves_plots as wp
 
 
 def _stacked(spacing, height=450):
@@ -62,7 +62,7 @@ def test_the_diffraction_figure_has_room_between_its_two_panels_at_every_normal_
 
 def test_show_figure_wraps_titles_before_drawing(monkeypatch):
     import streamlit as st
-    from ui import a11y
+    from math_rep.ui import a11y
     drawn = []
     monkeypatch.setattr(st, "plotly_chart", lambda fig, **k: drawn.append(fig))
     monkeypatch.setattr(a11y, "announce", lambda *a, **k: None)

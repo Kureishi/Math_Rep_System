@@ -2,14 +2,14 @@ import json
 
 import pytest
 
-import modules.history as history_module
-import modules.chains as chains_module
-from modules.chains import InputBinding
-from modules.equation_engine import build_model
-from modules.verifier import verify
-from modules.solver import compute_steps
-from modules.workspace import Workspace
-from modules.project_bundle import export_bundle, import_bundle, BUNDLE_FORMAT_VERSION
+import math_rep.modules.history as history_module
+import math_rep.modules.chains as chains_module
+from math_rep.modules.chains import InputBinding
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.verifier import verify
+from math_rep.modules.solver import compute_steps
+from math_rep.modules.workspace import Workspace
+from math_rep.modules.project_bundle import export_bundle, import_bundle, BUNDLE_FORMAT_VERSION
 
 
 @pytest.fixture(autouse=True)

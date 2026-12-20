@@ -5,8 +5,8 @@ import numpy as np
 import pytest
 import sympy as sp
 
-from modules import gr_waves as gw
-from modules.gr_metrics import GRInputError
+from math_rep.modules import gr_waves as gw
+from math_rep.modules.gr_metrics import GRInputError
 
 T, X, Y, Z = gw.COORDS
 

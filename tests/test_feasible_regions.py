@@ -1,8 +1,8 @@
 import json
 import numpy as np
 
-from modules.equation_engine import build_model
-from modules.plotter import build_feasible_region_plot
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.plotter import build_feasible_region_plot
 
 
 def _region_at(fig, x_val, y_val):

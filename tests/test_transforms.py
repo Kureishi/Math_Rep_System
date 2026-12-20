@@ -2,7 +2,7 @@
 their inverses, standalone from the LLM-extraction pipeline."""
 import sympy as sp
 
-from modules.transforms import (
+from math_rep.modules.transforms import (
     laplace_transform_expr, inverse_laplace_transform_expr,
     fourier_transform_expr, inverse_fourier_transform_expr,
 )

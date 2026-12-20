@@ -1,12 +1,12 @@
 """Tests for modules/templates.py -- named input-preset storage."""
 import pytest
 
-from modules.templates import save_template, list_templates, load_template, delete_template
+from math_rep.modules.templates import save_template, list_templates, load_template, delete_template
 
 
 @pytest.fixture
 def isolated_db(tmp_path, monkeypatch):
-    import modules.templates as templates_module
+    import math_rep.modules.templates as templates_module
     monkeypatch.setattr(templates_module, "DB_PATH", tmp_path / "test_templates.db")
     return templates_module
 

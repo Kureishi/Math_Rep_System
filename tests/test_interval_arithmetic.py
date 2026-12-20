@@ -1,7 +1,7 @@
 import pytest
 
-from modules.equation_engine import build_model
-from modules.interval_arithmetic import Interval, propagate_interval
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.interval_arithmetic import Interval, propagate_interval
 
 
 # ---------------------------------------------------------------- Interval primitive
@@ -182,9 +182,9 @@ import math
 
 import sympy as sp
 
-import modules.interval_arithmetic as ia
-from modules.interval_arithmetic import _interval_sqrt, _interval_exp, _interval_log
-from modules.timeout_utils import ComputationTimeoutError
+import math_rep.modules.interval_arithmetic as ia
+from math_rep.modules.interval_arithmetic import _interval_sqrt, _interval_exp, _interval_log
+from math_rep.modules.timeout_utils import ComputationTimeoutError
 
 
 def test_repr_is_readable():
@@ -388,7 +388,7 @@ def test_propagate_interval_evaluation_failure_is_wrapped():
 # ---------------------------------------------------------------- sin / cos over an interval
 import numpy as np
 
-from modules.interval_arithmetic import _interval_sin, _interval_cos
+from math_rep.modules.interval_arithmetic import _interval_sin, _interval_cos
 
 
 @pytest.mark.parametrize("lo, hi, exp_lo, exp_hi", [
@@ -434,7 +434,7 @@ def test_interval_sin_and_cos_enclose_and_tightly_fit_every_value():
 
 
 def test_sin_cos_work_through_a_lambdified_expression():
-    from modules.interval_arithmetic import INTERVAL_FUNCTIONS
+    from math_rep.modules.interval_arithmetic import INTERVAL_FUNCTIONS
     x = sp.Symbol("x")
     f = sp.lambdify(x, sp.sin(x) + 2 * sp.cos(x), modules=[INTERVAL_FUNCTIONS])
     r = f(Interval(0.0, 1.0))

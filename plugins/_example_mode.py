@@ -8,7 +8,7 @@ as here, with `module` set to "plugins.<this file's name without .py>".
 """
 import streamlit as st
 
-from modules.mode_spec import ModeSpec
+from math_rep.modules.mode_spec import ModeSpec
 
 MODE = ModeSpec(
     label="👋 Hello plugin",

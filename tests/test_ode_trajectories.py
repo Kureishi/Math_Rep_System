@@ -9,9 +9,9 @@ import numpy as np
 import pytest
 import sympy as sp
 
-import modules.ode_trajectories as ot
-from modules.equation_engine import build_model
-from modules.ode_utils import solve_ode, group_coupled_odes
+import math_rep.modules.ode_trajectories as ot
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.ode_utils import solve_ode, group_coupled_odes
 
 t = sp.Symbol("t")
 N = sp.Function("N")

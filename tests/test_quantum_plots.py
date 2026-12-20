@@ -5,16 +5,16 @@ import numpy as np
 import pytest
 import sympy as sp
 
-from modules.quantum_1d import solve_eigenstates
-from modules.quantum_dynamics import evolve_wavepacket
-from modules.quantum_operators import build_family, verify_bch
-from modules.quantum_perturbation import oscillator_perturbation
-from modules.quantum_plots import (
+from math_rep.modules.quantum_1d import solve_eigenstates
+from math_rep.modules.quantum_dynamics import evolve_wavepacket
+from math_rep.modules.quantum_operators import build_family, verify_bch
+from math_rep.modules.quantum_perturbation import oscillator_perturbation
+from math_rep.modules.quantum_plots import (
     bch_error_figure, bloch_sphere_figure, convergence_figure, density_matrix_figure, dynamics_diagnostics_figure,
     eigenstates_figure, perturbation_energy_figure, perturbation_error_figure, qubit_timeseries_figure,
     region_probability_figure, relaxation_figure, transmission_figure, wavepacket_animation_figure,
 )
-from modules.quantum_qubits import Noise, bloch_to_density, ramsey_curve, simulate_sequence, t1_curve
+from math_rep.modules.quantum_qubits import Noise, bloch_to_density, ramsey_curve, simulate_sequence, t1_curve
 
 
 @pytest.fixture(scope="module")

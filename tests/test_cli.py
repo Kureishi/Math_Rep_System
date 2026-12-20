@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-import cli
+from math_rep import cli
 from tests.conftest import FakeClient, KINEMATICS_JSON
 
 

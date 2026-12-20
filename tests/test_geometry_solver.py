@@ -2,7 +2,7 @@
 ASA/AAS, SSA) and its labeled Plotly schematic."""
 import math
 
-from modules.geometry_solver import solve_triangle, render_triangle, build_ssa_ambiguity_animation, \
+from math_rep.modules.geometry_solver import solve_triangle, render_triangle, build_ssa_ambiguity_animation, \
     TriangleSolution
 
 

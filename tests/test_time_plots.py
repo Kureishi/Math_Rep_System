@@ -14,12 +14,12 @@ import pytest
 import sympy as sp
 from PIL import Image
 
-import modules.plot_snapshot as ps
-import modules.plotter as pl
-from modules.ode_trajectories import TrajectoryComparison, compare_trajectories, phase_flow
-from modules.ode_utils import group_coupled_odes, solve_ode
-from modules.series_animation import fourier_partial_sums, taylor_partial_sums
-from modules.series_asymptotics import taylor_series
+import math_rep.modules.plot_snapshot as ps
+import math_rep.modules.plotter as pl
+from math_rep.modules.ode_trajectories import TrajectoryComparison, compare_trajectories, phase_flow
+from math_rep.modules.ode_utils import group_coupled_odes, solve_ode
+from math_rep.modules.series_animation import fourier_partial_sums, taylor_partial_sums
+from math_rep.modules.series_asymptotics import taylor_series
 from tests.test_ode_trajectories import decay_model, spiral_model
 
 PNG = b"\x89PNG\r\n\x1a\n"

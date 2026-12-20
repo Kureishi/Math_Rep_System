@@ -4,8 +4,8 @@ import math
 import numpy as np
 import pytest
 
-from modules import gpu
-from modules import waves as wv
+from math_rep.modules import gpu
+from math_rep.modules import waves as wv
 
 LAM, L, A = 550e-9, 1.5, 50e-6
 

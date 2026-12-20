@@ -1,7 +1,7 @@
 import json
 import pytest
 
-from modules.batch_solver import split_batch_text, solve_one, solve_batch, batch_summary, batch_results_table, BatchItemResult, extract_text_from_pdf
+from math_rep.modules.batch_solver import split_batch_text, solve_one, solve_batch, batch_summary, batch_results_table, BatchItemResult, extract_text_from_pdf
 from tests.conftest import KINEMATICS_JSON
 
 
@@ -239,8 +239,8 @@ def test_extract_text_from_pdf_empty_pdf_returns_empty_string():
 # ---------------------------------------------------------------- batch_results_table
 
 def _solved_item(index, problem_text, fake_client_factory, target_value=2.0):
-    from modules.equation_engine import build_model
-    from modules.verifier import verify
+    from math_rep.modules.equation_engine import build_model
+    from math_rep.modules.verifier import verify
     model = build_model(json.loads(KINEMATICS_JSON))
     client = fake_client_factory(final_answers={"a": target_value})
     report = verify(model, client, problem_text)
@@ -279,8 +279,8 @@ def test_batch_results_table_multiple_problems_preserve_order(fake_client_factor
 def test_batch_results_table_no_algebraic_answers_still_one_row(fake_client_factory):
     """A model that solved with no numeric answers (report.sympy_numeric_answers
     empty) should still produce exactly one row, not zero."""
-    from modules.equation_engine import build_model
-    from modules.verifier import verify
+    from math_rep.modules.equation_engine import build_model
+    from math_rep.modules.verifier import verify
     model = build_model(json.loads(KINEMATICS_JSON))
     client = fake_client_factory(final_answers={})
     report = verify(model, client, "a problem")

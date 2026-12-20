@@ -4,10 +4,10 @@ import re
 
 import pytest
 
-from modules.equation_engine import build_model
-from modules.share_text import _unit_tex, build_latex, build_plain_text, tex_escape
-from modules.solve_compare import deterministic_report
-from modules.solver import compute_steps
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.share_text import _unit_tex, build_latex, build_plain_text, tex_escape
+from math_rep.modules.solve_compare import deterministic_report
+from math_rep.modules.solver import compute_steps
 from tests.conftest import KINEMATICS_TWO_TARGET_JSON
 
 
@@ -42,7 +42,7 @@ def test_steps_are_only_included_when_asked(solved):
 
 def test_an_empty_model_says_so_instead_of_emitting_empty_environments():
     model = build_model({"problem_domain": "x", "variables": [], "equations": [], "solve_for": [], "assumptions": []})
-    from modules.verifier import VerificationReport
+    from math_rep.modules.verifier import VerificationReport
     tex = build_latex(model, VerificationReport())
     assert r"\begin" not in tex and "nothing to export" in tex
 
@@ -65,7 +65,7 @@ def test_units_become_latex_text_with_exponents(unit, expected):
 
 
 def test_large_and_small_numbers_use_scientific_notation_in_latex():
-    from modules.share_text import _number_tex
+    from math_rep.modules.share_text import _number_tex
     assert _number_tex(1.5e-7) == r"1.5\times 10^{-7}"
     assert _number_tex(2.5e9) == r"2.5\times 10^{9}"
     assert _number_tex(12.5) == "12.5"

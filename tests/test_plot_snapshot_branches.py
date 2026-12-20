@@ -14,8 +14,8 @@ import numpy as np
 import pytest
 import sympy as sp
 
-import modules.plot_snapshot as ps
-from modules.equation_engine import Equation
+import math_rep.modules.plot_snapshot as ps
+from math_rep.modules.equation_engine import Equation
 
 PNG = b"\x89PNG\r\n\x1a\n"
 GIF = b"GIF8"

@@ -10,8 +10,8 @@ selected (app.py falls through to the word-problem page under whatever
 mode is actually selected); a stale entry in PAGES with no MODE_LABELS
 counterpart is unreachable dead code.
 """
-from modules.command_palette import MODE_LABELS
-from ui import PAGES, WORD_PROBLEM_MODE
+from math_rep.modules.command_palette import MODE_LABELS
+from math_rep.ui import PAGES, WORD_PROBLEM_MODE
 
 
 def test_every_mode_label_is_routable():
@@ -49,7 +49,8 @@ def test_every_page_target_actually_resolves():
     mode. This test imports every target explicitly so that failure mode
     is still caught here instead."""
     import importlib
-    from ui import PAGE_TARGETS
+    from math_rep.modules.mode_spec import import_path
+    from math_rep.ui import PAGE_TARGETS
     for label, (module, func, _takes_client) in PAGE_TARGETS.items():
-        page = getattr(importlib.import_module(module), func, None)
+        page = getattr(importlib.import_module(import_path(module)), func, None)
         assert callable(page), f"{label}: {module}.{func} is missing or not callable"

@@ -4,6 +4,11 @@ Turns a plain-language problem (typed or photographed) into verified symbolic
 equations, a step-by-step solution, and suggestions for where else the same
 math applies -- running entirely on your machine via LM Studio + SymPy.
 
+**Layout.** All the code is one Python package, `math_rep/`: `math_rep/modules/` (the engine, no Streamlit), `math_rep/ui/` (the Streamlit pages) and the entry points
+`math_rep/app.py`, `cli.py`, `config.py`, `api_server.py` and `launcher.py` (the `math-rep` command). Paths in this README and in `ARCHITECTURE.md` such as
+`modules/palette.py` or `ui/theme.py` are relative to `math_rep/`, and in Python the import is `from math_rep.modules import palette`. `tests/`, `scripts/`
+and `plugins/` sit beside it.
+
 ## 1. Install LM Studio and a model
 
 1. Download LM Studio: https://lmstudio.ai (Windows/Mac/Linux)
@@ -29,7 +34,7 @@ your plugin modes in a per-user folder (`~/.local/share/math-rep`, `%LOCALAPPDAT
 code; set `MATH_REP_HOME` to choose another. Running from a clone is unchanged.
 
 Run `pip install` in the **same activated environment you start `streamlit` from**. `requirements.txt` is everything the app uses, pinned to the versions the test
-suite runs against. Four other files are optional: `requirements-api.txt` (adds FastAPI and uvicorn for the REST API: `uvicorn api_server:app`),
+suite runs against. Four other files are optional: `requirements-api.txt` (adds FastAPI and uvicorn for the REST API: `uvicorn math_rep.api_server:app`, or `math-rep api`),
 `requirements-dev.txt` (pytest, mypy and friends, for running the tests), `requirements-gpu.txt` (CuPy for GPU acceleration, see below), and `requirements-jax.txt` (JAX for the research tools).
 If a package is missing the app still starts: only the feature that needs it is switched off, with the exact `pip install` command shown (for example, Word export
 without `python-docx`), and the **🩺 Health check** mode lists everything that is missing or at a different version.
@@ -42,7 +47,7 @@ Tesseract binary:
 
 ## 3. Point the app at your LM Studio models
 
-Edit `config.py`, or set environment variables before launching:
+Edit `math_rep/config.py`, or set environment variables before launching:
 
 ```bash
 export LM_REASONING_MODEL="qwen2.5-14b-instruct"   # must match the model ID shown in LM Studio
@@ -59,6 +64,8 @@ export COMPUTATION_TIMEOUT_SECONDS=10                   # how long one symbolic 
 ```bash
 streamlit run app.py
 ```
+
+(`app.py` at the top of the clone is a two-line launcher for `math_rep/app.py`; after `pip install -e .` you can also type `math-rep`.)
 
 Opens at `http://localhost:8501` in your browser. Everything (LLM inference,
 math, plotting) runs locally -- nothing leaves your machine.
@@ -244,10 +251,10 @@ Markdown, PDF, Python, or a Jupyter notebook.
   unless two inputs share M). Each such value says where it came from in the Variables panel and in the assumptions.
 - **The mode list is grouped** under **Solve**, **Science**, **Simulation labs** and **Tools**, each a collapsible section (the one holding the current mode opens by itself). A mode's section is its
   `group=` in `modules/modes/<file>.py` (default "Tools"; a plugin may name a new section).
-- **`cli.py`** runs batch solves and Monte Carlo without Streamlit. A **REST API**
-  (`api_server.py`) covers `/solve`, `/fit`, `/equivalence` and
+- **`math_rep/cli.py`** (`python -m math_rep.cli solve ...`, or `math-rep solve ...`) runs batch solves and Monte Carlo without Streamlit. A **REST API**
+  (`math_rep/api_server.py`) covers `/solve`, `/fit`, `/equivalence` and
   `/dimensional-analysis`. Both talk to LM Studio the same way the app does. The REST API needs
-  `pip install -r requirements-api.txt`, then `uvicorn api_server:app`.
+  `pip install -r requirements-api.txt`, then `uvicorn math_rep.api_server:app`.
 - **Export:** one **Share / export** button opens a dialog. Choose what goes in (a
   preset -- *Full audit*, *Student handout*, *Peer review*, *Quick summary* -- or tick
   sections: problem, results, equations, steps, sensitivity and Monte Carlo, plots,
@@ -521,7 +528,7 @@ Markdown, PDF, Python, or a Jupyter notebook.
 - **Proof card and Replay** (`proof_card.py`). Every solved problem opens with a trust verdict (✅ verified, 🟡 passed
   with less behind it, ❌ failed) and a card listing what backs the answer **and what it does not establish**. An
   equation audit substitutes the answer back into every original equation, and the solution steps carry badges where
-  something independent can be said about them. **Replay** (sidebar, Project, or `python cli.py replay bundle.json`)
+  something independent can be said about them. **Replay** (sidebar, Project, or `python -m math_rep.cli replay bundle.json`)
   re-runs every computed check in an exported bundle and reports any problem whose checks or answers no longer come
   out the same; the independent re-solve asks the model, so it is not replayed. Exit code 1 on a mismatch, so it can
   run in CI.
@@ -666,8 +673,8 @@ Markdown, PDF, Python, or a Jupyter notebook.
 
 ## Extending it
 
-- **A new sidebar mode: one file, nothing else.** Create `modules/modes/<name>.py` containing a `MODE = ModeSpec(label=..., keywords=...,
-  module="ui.<name>", function="render_<name>_tab", needs_client=False, order=250)` and write the page in `ui/<name>.py`. The sidebar,
+- **A new sidebar mode: one file, nothing else.** Create `math_rep/modules/modes/<name>.py` containing a `MODE = ModeSpec(label=..., keywords=...,
+  module="ui.<name>", function="render_<name>_tab", needs_client=False, order=250)` and write the page in `math_rep/ui/<name>.py` (`module=` is the short name inside the package; the app imports it as `math_rep.ui.<name>`). The sidebar,
   the command palette, the "Ask anything" router and the page dispatch are all derived from those files
   (`modules/mode_registry.py`), so no shared file is edited and two people adding modes cannot conflict. `order` sets the position
   (built-ins are 10, 20, 30...; pick a number in between).
@@ -676,7 +683,7 @@ Markdown, PDF, Python, or a Jupyter notebook.
 - **A different front end:** `modules/` has no Streamlit dependency, so a desktop
   shell or another UI can call it as-is.
 - **Tuning:** verification tolerance, retry count and temperatures are in
-  `config.py`, or live in the sidebar's "⚙️ Advanced settings".
+  `math_rep/config.py`, or live in the sidebar's "⚙️ Advanced settings".
 - **Known limits:** nonlinear coupled ODE systems (predator-prey, say) mostly have
   no closed form, so `dsolve_system` fails and the app says so rather than
   integrating numerically. Inequality regions are only plotted in 2D. A
@@ -690,7 +697,7 @@ restart, for the *next* problem you solve (they aren't saved to disk, but can be
 saved as a named profile): extraction and narration temperature, maximum
 verification retries, maximum response tokens, numeric balance tolerance, independent cross-check
 tolerance, and the computation timeout. "Reset to defaults" restores
-`config.py`'s values.
+`math_rep/config.py`'s values.
 
 ## GPU acceleration (optional)
 
@@ -755,7 +762,7 @@ spread it over every core, and `pytest -m "not slow"` to skip the four engine te
   newest supported) x two hash seeds. Windows is included deliberately, since this
   app targets it and some code (the timeout wrapper) exists because the obvious
   approach, `signal.alarm`, does nothing there. CI also byte-compiles the project
-  and runs `mypy modules/ ui/ app.py cli.py config.py api_server.py`. One cell (ubuntu, 3.12,
+  and runs `mypy math_rep/`. One cell (ubuntu, 3.12,
   seed 0) runs the full suite with coverage; the other seven skip the `slow` tests. All use `-n auto`.
   The job sets one BLAS/OpenMP thread per process (`-n auto` otherwise starts a thread pool in every worker) and `PYTHONFAULTHANDLER=1`; a worker that *dies*
   (killed by the runner, no Python exception) has its test rerun once (`--reruns 1 --only-rerun "worker .* crashed"`, listed in the log by `-rR`); assertion failures and timeouts are never retried.
@@ -775,7 +782,7 @@ spread it over every core, and `pytest -m "not slow"` to skip the four engine te
 - **Requirements stay in step with the code** (`tests/test_requirements_in_sync.py`): the suite fails if
   the code imports a package no requirements file declares, if `requirements.txt` lists one nothing imports (unless it is allow-listed with the reason), or if the
   optional-package registry (`modules/optional_deps.py`) and `requirements.txt` disagree.
-- **Coverage floor:** `pytest` fails below 90% line coverage of `modules/`
+- **Coverage floor:** `pytest` fails below 90% line coverage of `math_rep/modules/`
   (measured: mid-90s). It exists to catch new code with no tests at all, not to
   chase 100%. Coverage uses `sys.monitoring` (`core = "sysmon"`), which reports the
   same lines as the default tracer at about a third of the overhead.

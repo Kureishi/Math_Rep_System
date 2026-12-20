@@ -3,7 +3,7 @@ import numpy as np
 import pytest
 import sympy as sp
 
-from modules import cc_nondim as nd
+from math_rep.modules import cc_nondim as nd
 
 OSC = ("m*x_tt + c*x_t + k*x = F*sin(w*t)", "x", ["t"], {"x": "m", "t": "s", "m": "kg", "c": "kg/s", "k": "kg/s^2", "F": "N", "w": "1/s"})
 P = lambda n: sp.Symbol(n, positive=True)  # noqa: E731

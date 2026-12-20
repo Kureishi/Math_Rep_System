@@ -3,15 +3,15 @@ import io
 
 from streamlit.testing.v1 import AppTest
 
-from modules import answer_card as ac
-from modules.quantum_common import CheckList
+from math_rep.modules import answer_card as ac
+from math_rep.modules.quantum_common import CheckList
 
 
 def _card_page():
     import streamlit as st
-    from modules import answer_card as ac_
-    from modules.quantum_common import CheckList as CL
-    from ui.answer_card import render_card, render_lab_card
+    from math_rep.modules import answer_card as ac_
+    from math_rep.modules.quantum_common import CheckList as CL
+    from math_rep.ui.answer_card import render_card, render_lab_card
     ck = CL()
     ck.add("a", True, "fine")
     render_card(ac_.from_checks("Demo", ["x = 1 m"], ck, "a problem"), "demo")
@@ -27,11 +27,11 @@ def test_the_card_panel_draws_the_image_a_download_button_and_the_caption():
 
 def _replay_page():
     import streamlit as st
-    from ui.results.proof_card import render_manifest_replay
-    from modules import proof_card as pc
+    from math_rep.ui.results.proof_card import render_manifest_replay
+    from math_rep.modules import proof_card as pc
     from tests.report_helpers import kinematics_ctx
     import dataclasses
-    from modules import report_export as rx
+    from math_rep.modules import report_export as rx
     ctx = dataclasses.replace(kinematics_ctx(), theme="Lab report")
     f = rx.render_export("md", ctx)
     render_manifest_replay("report.md", f.data)

@@ -4,7 +4,7 @@ import math
 import numpy as np
 import pytest
 
-from modules import sm_lattice as sl
+from math_rep.modules import sm_lattice as sl
 
 
 # ---------------------------------------------------------------- exact references against each other

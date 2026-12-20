@@ -11,7 +11,7 @@ produces the documented 503 rather than a raw connection traceback --
 both fully deterministic, no external service needed."""
 from fastapi.testclient import TestClient
 
-from api_server import app
+from math_rep.api_server import app
 
 client = TestClient(app)
 

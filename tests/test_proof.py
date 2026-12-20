@@ -1,7 +1,7 @@
 import sympy as sp
 
-from modules.equivalence import check_equivalence
-from modules.proof import build_proof
+from math_rep.modules.equivalence import check_equivalence
+from math_rep.modules.proof import build_proof
 
 
 # ---------------------------------------------------------------- build_proof
@@ -82,7 +82,7 @@ def test_equivalence_result_carries_raw_difference_field():
 
 
 # ---------------------------------------------------------------- build_recurrence_induction_proof
-from modules.proof import build_recurrence_induction_proof
+from math_rep.modules.proof import build_recurrence_induction_proof
 
 
 def test_induction_proof_linear_recurrence_valid():
@@ -141,9 +141,9 @@ def test_induction_proof_requires_at_least_one_base_case():
 # ---------------------------------------------------------------- defensive branches in build_proof
 import pytest
 
-import modules.proof as proofmod
-from modules.equivalence import EquivalenceResult
-from modules.timeout_utils import ComputationTimeoutError
+import math_rep.modules.proof as proofmod
+from math_rep.modules.equivalence import EquivalenceResult
+from math_rep.modules.timeout_utils import ComputationTimeoutError
 
 _x = sp.Symbol("x")
 
@@ -235,7 +235,7 @@ def test_induction_base_case_with_divergent_closed_form_is_unverified():
 
 
 def test_induction_inductive_step_exception_is_reported_not_raised(monkeypatch):
-    import modules.recurrence_utils as ru
+    import math_rep.modules.recurrence_utils as ru
 
     def boom(*a, **k):
         raise RuntimeError("simplify blew up")

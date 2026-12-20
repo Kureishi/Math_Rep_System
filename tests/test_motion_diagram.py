@@ -6,9 +6,9 @@ rule is exercised precisely, and a VerificationReport with
 sympy_numeric_answers set directly to stand in for a solved target's
 verified numeric answer.
 """
-from modules.equation_engine import build_model
-from modules.motion_diagram import build_kinematics_trajectory
-from modules.verifier import VerificationReport
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.motion_diagram import build_kinematics_trajectory
+from math_rep.modules.verifier import VerificationReport
 
 
 def _report(answers):

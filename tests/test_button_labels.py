@@ -9,7 +9,7 @@ CALLS = {"button", "download_button", "form_submit_button", "link_button", "togg
 
 def _icon_only_without_help() -> list[str]:
     found = []
-    for path in sorted([*(ROOT / "ui").rglob("*.py"), ROOT / "app.py"]):
+    for path in sorted([*(ROOT / "math_rep" / "ui").rglob("*.py"), ROOT / "math_rep" / "app.py"]):
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in CALLS):
                 continue
@@ -27,13 +27,13 @@ def test_every_icon_only_button_has_a_help_label():
 
 def test_the_audit_itself_can_fail(tmp_path):
     """Guard against the audit passing because it finds nothing: it does find the history icon buttons."""
-    src = (ROOT / "ui" / "history_panel.py").read_text(encoding="utf-8")
+    src = (ROOT / "math_rep" / "ui" / "history_panel.py").read_text(encoding="utf-8")
     assert src.count('help="') >= 4 and "icon=" in src
 
 
 def test_buttons_have_a_visible_keyboard_focus_ring():
     import streamlit as st
-    from ui import theme
+    from math_rep.ui import theme
     seen: list[str] = []
     real = st.markdown
     st.markdown = lambda body, *a, **k: seen.append(body)                 # type: ignore[assignment]

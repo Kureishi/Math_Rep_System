@@ -5,8 +5,8 @@ import numpy as np
 import plotly.graph_objects as go
 import pytest
 
-from modules import gr_cones, gr_geodesics as gg, gr_plots, gr_potential as gp, gr_waves as gw
-from modules.gr_metrics import preset
+from math_rep.modules import gr_cones, gr_geodesics as gg, gr_plots, gr_potential as gp, gr_waves as gw
+from math_rep.modules.gr_metrics import preset
 
 
 @pytest.fixture(scope="module")

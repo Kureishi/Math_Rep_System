@@ -10,13 +10,13 @@ import pytest
 import sympy as sp
 from PIL import Image
 
-import modules.plot_snapshot as ps
-import modules.plotter as pl
-from modules.bifurcation import bifurcation_diagram
-from modules.ode_utils import group_coupled_odes, solve_ode
-from modules.parameter_morph import MorphResult, morph_family
-from modules.pde_field import evaluate_field
-from modules.time_uncertainty import FanResult, ode_uncertainty_fan
+import math_rep.modules.plot_snapshot as ps
+import math_rep.modules.plotter as pl
+from math_rep.modules.bifurcation import bifurcation_diagram
+from math_rep.modules.ode_utils import group_coupled_odes, solve_ode
+from math_rep.modules.parameter_morph import MorphResult, morph_family
+from math_rep.modules.pde_field import evaluate_field
+from math_rep.modules.time_uncertainty import FanResult, ode_uncertainty_fan
 from tests.test_ode_trajectories import decay_model, spiral_model
 
 PNG = b"\x89PNG\r\n\x1a\n"

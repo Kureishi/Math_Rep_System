@@ -5,10 +5,10 @@ from pathlib import Path
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from modules import history, next_steps as ns, practice
-from modules.equation_engine import build_model
-from modules.solve_compare import deterministic_report
-from modules.solver import compute_steps
+from math_rep.modules import history, next_steps as ns, practice
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.solve_compare import deterministic_report
+from math_rep.modules.solver import compute_steps
 from tests.conftest import KINEMATICS_TWO_TARGET_JSON
 from tests.test_ui_smoke import _app
 
@@ -97,8 +97,8 @@ def test_suggestions_that_cannot_be_built_never_hide_the_results(monkeypatch):
 def test_an_add_to_practice_that_fails_explains_why_instead_of_crashing():
     script = f'''
 import sys; sys.path.insert(0, {ROOT!r})
-from modules import next_steps as ns
-from ui.next_steps import render_next_steps
+from math_rep.modules import next_steps as ns
+from math_rep.ui.next_steps import render_next_steps
 render_next_steps(ns.for_problem("junk", {{"nonsense": True}}, "junk"), "t")
 '''
     at = AppTest.from_string(script)
@@ -111,7 +111,7 @@ render_next_steps(ns.for_problem("junk", {{"nonsense": True}}, "junk"), "t")
 def test_an_empty_list_of_steps_draws_nothing():
     at = AppTest.from_string(f'''
 import sys; sys.path.insert(0, {ROOT!r})
-from ui.next_steps import render_next_steps
+from math_rep.ui.next_steps import render_next_steps
 render_next_steps([], "none")
 ''')
     at.run()
@@ -157,7 +157,7 @@ def test_what_next_sits_between_the_step_by_step_solution_and_the_follow_up_box(
     """Layout: the worked solution first, then "What next?", then "Ask a follow-up question"."""
     from tests.report_helpers import kinematics_ctx
     ctx = kinematics_ctx()
-    at = AppTest.from_file(str(Path(__file__).parent.parent / "app.py"), default_timeout=200)
+    at = AppTest.from_file(str(Path(__file__).parent.parent / "math_rep" / "app.py"), default_timeout=200)
     at.run()
     at.session_state["model"], at.session_state["report"] = ctx.model, ctx.report
     at.session_state["steps"], at.session_state["problem_text"] = ctx.steps_by_target, ctx.problem_text

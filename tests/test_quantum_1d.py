@@ -2,10 +2,10 @@
 import numpy as np
 import pytest
 
-from modules.quantum_1d import (
+from math_rep.modules.quantum_1d import (
     MAX_LEVELS, POTENTIALS, analytic_table, level_spacings, solve_eigenstates, tunnelling_splitting,
 )
-from modules.quantum_common import ExpressionError
+from math_rep.modules.quantum_common import ExpressionError
 
 
 def labels(result, passed=False):
@@ -178,7 +178,7 @@ def test_the_tolerance_is_what_decides_the_analytic_comparison():
 
 def test_a_wrong_analytic_formula_would_be_caught(monkeypatch):
     from dataclasses import replace
-    from modules import quantum_1d
+    from math_rep.modules import quantum_1d
     broken = replace(POTENTIALS["harmonic"], analytic=lambda n, p, h, m, d: h * p["w"] * (np.arange(n) + 0.6))
     monkeypatch.setitem(quantum_1d.POTENTIALS, "harmonic", broken)
     assert any("analytic spectrum" in l for l in labels(solve_eigenstates("harmonic")))

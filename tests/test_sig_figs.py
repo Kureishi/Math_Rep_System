@@ -1,7 +1,7 @@
 import pytest
 
-from modules.equation_engine import build_model
-from modules.sig_figs import count_significant_figures, check_sig_figs, raw_known_value_strings
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.sig_figs import count_significant_figures, check_sig_figs, raw_known_value_strings
 
 
 # ---------------------------------------------------------------- count_significant_figures

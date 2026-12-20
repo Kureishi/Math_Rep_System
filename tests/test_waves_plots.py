@@ -1,9 +1,9 @@
 """The waves figures build, mark what they should and describe themselves."""
 import numpy as np
 
-from modules import palette
-from modules import waves as wv
-from modules import waves_plots as wp
+from math_rep.modules import palette
+from math_rep.modules import waves as wv
+from math_rep.modules import waves_plots as wp
 
 LAM, L, A = 550e-9, 1.5, 50e-6
 

@@ -1,10 +1,10 @@
 import sympy as sp
 
-from modules.domain_utils import (
+from math_rep.modules.domain_utils import (
     find_domain_restrictions, domain_restrictions_for_equation, evaluate_restriction,
 )
-from modules.equation_engine import build_model
-from modules.verifier import verify
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.verifier import verify
 
 
 class _FakeClient:

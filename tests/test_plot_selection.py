@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 import pytest
 
-from modules.plot_selection import (
+from math_rep.modules.plot_selection import (
     clicked_grid_point, clicked_labels, clicked_node_ids, clicked_symbol, grid_value, selection_points,
     targets_for_node,
 )

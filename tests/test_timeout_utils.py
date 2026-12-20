@@ -1,7 +1,7 @@
 import time
 import pytest
 
-from modules.timeout_utils import run_with_timeout, ComputationTimeoutError
+from math_rep.modules.timeout_utils import run_with_timeout, ComputationTimeoutError
 
 
 # ---------------------------------------------------------------- core mechanism
@@ -49,7 +49,7 @@ def test_args_and_kwargs_passed_through():
 
 
 def test_uses_default_timeout_from_settings(monkeypatch):
-    from config import settings
+    from math_rep.config import settings
     monkeypatch.setattr(settings, "computation_timeout_seconds", 0.2)
 
     def slow():
@@ -86,8 +86,8 @@ def test_error_message_omits_label_when_not_given():
 
 
 def test_verifier_solve_reports_timeout_as_explicit_check(monkeypatch):
-    import modules.verifier as verifier_module
-    from modules.equation_engine import build_model
+    import math_rep.modules.verifier as verifier_module
+    from math_rep.modules.equation_engine import build_model
 
     def _raise_timeout(model):
         raise ComputationTimeoutError(10.0, label="algebraic solve")
@@ -124,8 +124,8 @@ def test_matrix_analyze_partial_degradation_on_timeout(monkeypatch):
     the still-fast rank-based classification -- genuine partial
     degradation, not all-or-nothing failure."""
     import sympy as sp
-    from config import settings
-    from modules.matrix_utils import analyze_linear_system
+    from math_rep.config import settings
+    from math_rep.modules.matrix_utils import analyze_linear_system
 
     monkeypatch.setattr(settings, "computation_timeout_seconds", 0.0)
     A = sp.Matrix([[2, 3], [1, -1]])
@@ -138,9 +138,9 @@ def test_matrix_analyze_partial_degradation_on_timeout(monkeypatch):
 
 
 def test_uncertainty_solve_symbolic_never_raises_on_timeout(monkeypatch):
-    from config import settings
-    from modules.equation_engine import build_model
-    from modules.uncertainty import solve_symbolic_for_target
+    from math_rep.config import settings
+    from math_rep.modules.equation_engine import build_model
+    from math_rep.modules.uncertainty import solve_symbolic_for_target
 
     monkeypatch.setattr(settings, "computation_timeout_seconds", 0.0)
     model = build_model({
@@ -170,7 +170,7 @@ def hung_simplify(monkeypatch):
     process) it often wins, the check completes, and the test fails for a reason that has nothing to do with the code under test.
     """
     import sympy as sp
-    from config import settings
+    from math_rep.config import settings
     release = threading.Event()
     monkeypatch.setattr(sp, "simplify", lambda *args, **kwargs: release.wait(30))
     monkeypatch.setattr(settings, "computation_timeout_seconds", 0.2)
@@ -179,7 +179,7 @@ def hung_simplify(monkeypatch):
 
 
 def test_equivalence_check_degrades_to_undetermined_on_timeout(hung_simplify):
-    from modules.equivalence import check_equivalence
+    from math_rep.modules.equivalence import check_equivalence
 
     result = check_equivalence("sin(x)**2 + cos(x)**2", "1")
     assert result.equivalent is None
@@ -189,8 +189,8 @@ def test_equivalence_check_degrades_to_undetermined_on_timeout(hung_simplify):
 
 
 def test_proof_build_returns_none_when_equivalence_check_timed_out(hung_simplify):
-    from modules.equivalence import check_equivalence
-    from modules.proof import build_proof
+    from math_rep.modules.equivalence import check_equivalence
+    from math_rep.modules.proof import build_proof
 
     result = check_equivalence("sin(x)**2 + cos(x)**2", "1")
     assert result.method == "undetermined"                # the premise: it really did time out, on every platform
@@ -203,8 +203,8 @@ import sys
 import textwrap
 import threading
 
-import modules.timeout_utils as tu
-from modules.timeout_utils import ComputationBusyError, abandoned_computations
+import math_rep.modules.timeout_utils as tu
+from math_rep.modules.timeout_utils import ComputationBusyError, abandoned_computations
 
 
 @pytest.fixture(autouse=True)
@@ -373,7 +373,7 @@ def test_a_hung_computation_does_not_keep_the_process_from_exiting():
     script = textwrap.dedent("""
         import sys, time
         sys.path.insert(0, ".")
-        from modules.timeout_utils import run_with_timeout, ComputationTimeoutError
+        from math_rep.modules.timeout_utils import run_with_timeout, ComputationTimeoutError
         try:
             run_with_timeout(lambda: time.sleep(60), timeout=0.1)
         except ComputationTimeoutError:

@@ -4,9 +4,9 @@ import math
 import numpy as np
 import pytest
 
-from modules import qinfo_channels as qc
-from modules import qinfo_core as q
-from modules import qinfo_lindblad as ql
+from math_rep.modules import qinfo_channels as qc
+from math_rep.modules import qinfo_core as q
+from math_rep.modules import qinfo_lindblad as ql
 
 E = np.diag([0, 1.0]).astype(complex)            # |1⟩⟨1|: the excited state
 G = np.diag([1, 0.0]).astype(complex)            # |0⟩⟨0|: the ground state

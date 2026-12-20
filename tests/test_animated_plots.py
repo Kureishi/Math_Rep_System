@@ -8,7 +8,7 @@ that was missing for them.
 import numpy as np
 import sympy as sp
 
-from modules.plotter import (
+from math_rep.modules.plotter import (
     build_cobweb_plot, build_descent_path_plot, build_monte_carlo_convergence_plot,
     build_motion_diagram, build_phase_portrait,
 )
@@ -142,7 +142,7 @@ def test_motion_diagram_handles_negative_velocity():
 
 def _diagram():
     import numpy as np
-    from modules.plotter import build_motion_diagram
+    from math_rep.modules.plotter import build_motion_diagram
     t = np.linspace(0, 6, 61)
     return build_motion_diagram(t, 8 * t + t ** 2, 8 + 2 * t, x_label="position", x_unit="m", t_unit="s", a_values=np.full_like(t, 2.0), n_strobes=6)
 
@@ -150,7 +150,7 @@ def _diagram():
 def test_the_gap_between_the_two_panels_holds_the_upper_axis_title_and_the_lower_panels_title():
     """Measured in a browser: at 0.16 of a 520 px figure the gap was ~67 px and 'position (m)' was drawn over 'position (m) vs. time (s)' (71 x 12 px of overlap). The upper
     panel's tick labels + axis title and the lower panel's title need about 100 px."""
-    from modules import plotter
+    from math_rep.modules import plotter
     fig = _diagram()
     plot_height = fig.layout.height - fig.layout.margin.t - fig.layout.margin.b
     gap_px = plotter.MOTION_VERTICAL_SPACING * plot_height

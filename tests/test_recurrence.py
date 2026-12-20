@@ -1,10 +1,10 @@
 import json
 import sympy as sp
 
-from modules.equation_engine import build_model, target_kind
-from modules.recurrence_utils import solve_recurrence, verify_recurrence_solution
-from modules.verifier import verify
-from modules.solver import compute_steps
+from math_rep.modules.equation_engine import build_model, target_kind
+from math_rep.modules.recurrence_utils import solve_recurrence, verify_recurrence_solution
+from math_rep.modules.verifier import verify
+from math_rep.modules.solver import compute_steps
 
 
 def test_recurrence_parses_and_dispatches(recurrence_json):

@@ -3,7 +3,7 @@ import numpy as np
 import pytest
 import sympy as sp
 
-from modules import cc_hamiltonian as ch
+from math_rep.modules import cc_hamiltonian as ch
 
 q = lambda n: sp.Symbol(n, real=True)  # noqa: E731
 

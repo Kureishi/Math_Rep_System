@@ -16,12 +16,12 @@ from types import SimpleNamespace
 import pytest
 import sympy as sp
 
-import modules.ode_utils as ou
-from modules.equation_engine import Equation, build_model
-from modules.ode_utils import (
+import math_rep.modules.ode_utils as ou
+from math_rep.modules.equation_engine import Equation, build_model
+from math_rep.modules.ode_utils import (
     group_coupled_odes, solve_ode, numerical_cross_check, verify_coupled_solution, _defined_function,
 )
-from modules.timeout_utils import ComputationTimeoutError
+from math_rep.modules.timeout_utils import ComputationTimeoutError
 
 t = sp.Symbol("t")
 A, B, C, N = (sp.Function(n) for n in "ABCN")

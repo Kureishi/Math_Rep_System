@@ -1,10 +1,10 @@
 import pytest
 import sympy as sp
 
-from modules.equation_engine import build_model
-from modules.matrix_utils import build_linear_system, linear_system_view
-from modules.verifier import _known_substitutions
-from modules.solver import alternate_method_steps
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.matrix_utils import build_linear_system, linear_system_view
+from math_rep.modules.verifier import _known_substitutions
+from math_rep.modules.solver import alternate_method_steps
 
 
 def _kinematics_model():

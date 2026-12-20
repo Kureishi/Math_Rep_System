@@ -3,13 +3,13 @@ import json
 
 import pytest
 
-from modules import history
-from modules.equation_engine import build_model
-from modules.solve_compare import deterministic_report
-from modules.solver import compute_steps
+from math_rep.modules import history
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.solve_compare import deterministic_report
+from math_rep.modules.solver import compute_steps
 from tests.conftest import KINEMATICS_TWO_TARGET_JSON
 from tests.test_ui_smoke import _app
-from ui import journal
+from math_rep.ui import journal
 
 MODE = "📔 Research journal"
 CAR = "A car accelerates from 8 m/s to 20 m/s in 6 seconds. How far does it travel?"

@@ -1,8 +1,8 @@
 import json
 import sympy as sp
 
-from modules.equation_engine import build_model
-from modules.verifier import verify
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.verifier import verify
 
 
 def test_piecewise_parses(piecewise_json):

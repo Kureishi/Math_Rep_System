@@ -5,10 +5,10 @@ import numpy as np
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from modules import mode_registry
-from modules import next_steps as ns
-from modules import router as rt
-from modules.command_palette import MODE_LABELS
+from math_rep.modules import mode_registry
+from math_rep.modules import next_steps as ns
+from math_rep.modules import router as rt
+from math_rep.modules.command_palette import MODE_LABELS
 
 WAVES, DYNAMICS, CIRCUITS = "🌊 Waves & optics lab", "🌀 Dynamics & chaos lab", "🔌 Circuits & control lab"
 
@@ -50,7 +50,7 @@ def test_a_malformed_trajectory_hands_off_nothing():
 
 
 def open_lab(label, timeout=240):
-    at = AppTest.from_file(str(Path(__file__).parent.parent / "app.py"), default_timeout=timeout)
+    at = AppTest.from_file(str(Path(__file__).parent.parent / "math_rep" / "app.py"), default_timeout=timeout)
     at.run()
     at.session_state["app_mode"] = label
     at.run()

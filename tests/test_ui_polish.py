@@ -6,12 +6,12 @@ from pathlib import Path
 import pytest
 from streamlit.testing.v1 import AppTest
 
-import modules.history as history
-from modules.mode_registry import REGISTRY
-from modules.mode_spec import GROUP_ORDER, ModeSpec
+import math_rep.modules.history as history
+from math_rep.modules.mode_registry import REGISTRY
+from math_rep.modules.mode_spec import GROUP_ORDER, ModeSpec
 from tests.report_helpers import kinematics_ctx
 
-APP = str(Path(__file__).parent.parent / "app.py")
+APP = str(Path(__file__).parent.parent / "math_rep" / "app.py")
 
 
 @pytest.fixture
@@ -45,7 +45,7 @@ def test_the_default_mode_is_first_in_the_first_section():
 
 
 def test_a_plugin_group_of_its_own_gets_a_section_after_the_built_in_ones():
-    from modules import mode_registry
+    from math_rep.modules import mode_registry
     extra = ModeSpec(label="🧩 Mine", group="My stuff", order=1)
     reg = mode_registry.Registry(specs=list(REGISTRY.specs) + [extra])
     assert reg.grouped()[-1] == ("My stuff", ["🧩 Mine"])
@@ -149,8 +149,8 @@ def test_starred_entries_survive_pruning_and_do_not_count_toward_the_cap(db, mon
 
 
 def test_a_star_survives_a_project_bundle_round_trip(db, tmp_path, monkeypatch):
-    from modules import project_bundle
-    from modules.workspace import Workspace
+    from math_rep.modules import project_bundle
+    from math_rep.modules.workspace import Workspace
     entry_id = seed()
     history.set_pinned(entry_id, True)
     bundle = project_bundle.export_bundle(workspace_entries={})
@@ -214,7 +214,7 @@ def test_a_problem_opened_from_history_says_so_and_a_deleted_one_says_it_was_del
 # ------------------------------------------------------------------------------------------ 7. export captions
 
 def test_a_missing_package_gets_a_short_caption_and_a_copyable_command():
-    from modules import optional_deps
+    from math_rep.modules import optional_deps
     docx = [d for d in optional_deps.DEPS if d.dist == "python-docx"]
     assert optional_deps.short_need(docx) == "Needs python-docx" and optional_deps.install_command(docx) == "pip install python-docx"
     assert optional_deps.short_need([]) == "" and optional_deps.install_command([]) == ""
@@ -222,7 +222,7 @@ def test_a_missing_package_gets_a_short_caption_and_a_copyable_command():
 
 
 def test_the_share_dialog_shows_the_short_form_when_a_format_is_unavailable(monkeypatch):
-    from modules import optional_deps, report_export
+    from math_rep.modules import optional_deps, report_export
     monkeypatch.setattr(optional_deps, "available", lambda m: m != "docx")
     assert [d.dist for d in report_export.format_missing("docx")] == ["python-docx"]
     assert report_export.format_missing("md") == []
@@ -232,7 +232,7 @@ def test_the_share_dialog_shows_the_short_form_when_a_format_is_unavailable(monk
 
 def test_the_time_readout_has_clear_space_below_the_axis_title():
     import numpy as np
-    from modules import plotter
+    from math_rep.modules import plotter
     t = np.linspace(0, 6, 61)
     fig = plotter.build_motion_diagram(t, 8 * t + t ** 2, 8 + 2 * t, x_label="position", x_unit="m", t_unit="s")
     assert fig.layout.sliders[0].pad.t >= 40                                   # Plotly's default is 20: "t = 0" sat ~10 px under "time (s)"
@@ -248,13 +248,13 @@ def _play_ms(fig):
 
 def _animated():
     import numpy as np
-    from modules import plotter
+    from math_rep.modules import plotter
     t = np.linspace(0, 6, 61)
     return plotter.build_motion_diagram(t, 8 * t + t ** 2, 8 + 2 * t)
 
 
 def test_speed_scales_the_play_duration_and_leaves_the_original_alone():
-    from modules import motion_prefs as mp
+    from math_rep.modules import motion_prefs as mp
     fig = _animated()
     base = _play_ms(fig)
     assert _play_ms(mp.apply(fig, 2.0))[0] == base[0] // 2 and _play_ms(mp.apply(fig, 0.5))[0] == base[0] * 2
@@ -264,7 +264,7 @@ def test_speed_scales_the_play_duration_and_leaves_the_original_alone():
 
 
 def test_reduce_motion_removes_play_but_keeps_every_frame_and_the_slider():
-    from modules import motion_prefs as mp
+    from math_rep.modules import motion_prefs as mp
     fig = _animated()
     calm = mp.apply(fig, 1.0, True)
     assert not mp.has_animation(calm) and len(calm.frames) == len(fig.frames) and len(calm.layout.sliders) == 1
@@ -273,14 +273,14 @@ def test_reduce_motion_removes_play_but_keeps_every_frame_and_the_slider():
 
 def test_a_figure_without_frames_is_untouched_whatever_the_setting():
     import plotly.graph_objects as go
-    from modules import motion_prefs as mp
+    from math_rep.modules import motion_prefs as mp
     fig = go.Figure(go.Scatter(x=[0, 1], y=[0, 1]))
     assert mp.apply(fig, 4.0, True) is fig and not mp.has_animation(fig)
 
 
 def test_show_figure_draws_with_the_chosen_speed_and_reduce_motion(monkeypatch):
     import streamlit as st
-    from ui import a11y
+    from math_rep.ui import a11y
     drawn = []
     monkeypatch.setattr(st, "plotly_chart", lambda fig, **k: drawn.append(fig))
     monkeypatch.setattr(a11y, "announce", lambda *a, **k: None)
@@ -290,7 +290,7 @@ def test_show_figure_draws_with_the_chosen_speed_and_reduce_motion(monkeypatch):
     assert _play_ms(drawn[-1])[0] == _play_ms(fig)[0] // 2
     monkeypatch.setattr(st, "session_state", {a11y.REDUCE_MOTION_KEY: True})
     a11y.show_figure(fig)
-    from modules import motion_prefs as mp
+    from math_rep.modules import motion_prefs as mp
     assert not mp.has_animation(drawn[-1])
 
 
@@ -307,8 +307,8 @@ def test_the_advanced_settings_offer_reduce_motion_and_a_speed():
 
 def test_the_pendulum_explains_its_first_use_pause_and_only_then(monkeypatch):
     import streamlit as st
-    from modules import dynamics as dy
-    from ui import dynamics as ui_dy
+    from math_rep.modules import dynamics as dy
+    from math_rep.ui import dynamics as ui_dy
     shown = []
 
     class Spin:
@@ -326,7 +326,7 @@ def test_the_pendulum_explains_its_first_use_pause_and_only_then(monkeypatch):
 
 
 def test_pendulum_is_derived_tracks_the_cache():
-    from modules import dynamics as dy
+    from math_rep.modules import dynamics as dy
     dy.pendulum_sympy.cache_clear()
     assert dy.pendulum_is_derived() is False
 
@@ -335,7 +335,7 @@ def test_pendulum_is_derived_tracks_the_cache():
 
 def test_the_convergence_plot_shows_the_relative_std_when_hovering_over_the_band():
     import numpy as np
-    from modules import plotter
+    from math_rep.modules import plotter
     rng = np.random.default_rng(1)
     samples = list(rng.normal(63.2, 3.5, 4999))
     fig = plotter.build_monte_carlo_convergence_plot(samples, "A")
@@ -350,6 +350,6 @@ def test_the_convergence_plot_shows_the_relative_std_when_hovering_over_the_band
 
 
 def test_the_relative_std_is_undefined_not_infinite_when_the_mean_is_zero():
-    from modules import plotter
+    from math_rep.modules import plotter
     fig = plotter.build_monte_carlo_convergence_plot([0.0] * 10, "A")
     assert fig.frames[-1].data[1].customdata[-1] == [0.0, None]

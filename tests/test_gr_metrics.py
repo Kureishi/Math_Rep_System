@@ -2,12 +2,12 @@
 import pytest
 import sympy as sp
 
-from modules.gr_metrics import PRESETS, GRInputError, metric_rows, parse_user_metric, preset
+from math_rep.modules.gr_metrics import PRESETS, GRInputError, metric_rows, parse_user_metric, preset
 
 
 def test_every_preset_is_a_symmetric_lorentzian_metric():
     import numpy as np
-    from modules.gr_curvature import evaluate, numeric_subs
+    from math_rep.modules.gr_curvature import evaluate, numeric_subs
     for key in PRESETS:
         m = preset(key)
         assert m.g == m.g.T, key

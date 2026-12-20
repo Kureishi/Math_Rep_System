@@ -10,8 +10,8 @@ depend on how the (unrelated) extraction/parsing layer behaves.
 """
 import sympy as sp
 
-from modules.equation_engine import Equation, InitialCondition, ProblemModel, build_model
-from modules.recurrence_utils import (
+from math_rep.modules.equation_engine import Equation, InitialCondition, ProblemModel, build_model
+from math_rep.modules.recurrence_utils import (
     _independent_variable, solve_recurrence, verify_recurrence_solution, extract_step_map,
 )
 

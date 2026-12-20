@@ -1,8 +1,8 @@
 import pytest
 
-import modules.chains as chains_module
-from modules.chains import InputBinding
-from modules.equation_engine import build_model
+import math_rep.modules.chains as chains_module
+from math_rep.modules.chains import InputBinding
+from math_rep.modules.equation_engine import build_model
 
 
 def _kinematics_model(v_i_known=8.0):

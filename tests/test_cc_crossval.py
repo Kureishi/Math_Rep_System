@@ -4,7 +4,7 @@ import math
 import numpy as np
 import pytest
 
-from modules import cc_crossval as cx
+from math_rep.modules import cc_crossval as cx
 
 
 @pytest.fixture(scope="module")

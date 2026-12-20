@@ -3,7 +3,7 @@ from datetime import date
 
 import pytest
 
-from modules import history, practice
+from math_rep.modules import history, practice
 from tests.test_ui_smoke import _app
 
 MODE = "🧠 Practice & mastery"

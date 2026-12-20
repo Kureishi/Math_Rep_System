@@ -2,7 +2,7 @@
 import pytest
 import sympy as sp
 
-from modules import cc_limits as cl
+from math_rep.modules import cc_limits as cl
 
 
 @pytest.mark.parametrize("key", list(cl.LIMITS))

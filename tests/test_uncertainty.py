@@ -2,12 +2,12 @@ import math
 import pytest
 import sympy as sp
 
-from modules.equation_engine import build_model
-from modules.uncertainty import (
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.uncertainty import (
     propagate_uncertainty, solve_symbolic_for_target, uncertainty_for_target,
 )
-from modules.verifier import _known_substitutions
-from modules.solver import compute_steps
+from math_rep.modules.verifier import _known_substitutions
+from math_rep.modules.solver import compute_steps
 
 
 def _kinematics_model(with_uncertainty=True):

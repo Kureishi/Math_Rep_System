@@ -1,9 +1,9 @@
 """The dynamics figures build and are animated where they should be."""
 import numpy as np
 
-from modules import dynamics as dy
-from modules import dynamics_plots as dp
-from modules import palette
+from math_rep.modules import dynamics as dy
+from math_rep.modules import dynamics_plots as dp
+from math_rep.modules import palette
 
 
 def test_orbit_figure_is_animated_for_a_few_bodies_and_static_for_a_cluster():

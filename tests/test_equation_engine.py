@@ -1,7 +1,7 @@
 import json
 import sympy as sp
 
-from modules.equation_engine import build_model, symbols_and_functions_used, target_kind, extract_model
+from math_rep.modules.equation_engine import build_model, symbols_and_functions_used, target_kind, extract_model
 
 
 def test_algebraic_equation_parses(kinematics_json):
@@ -223,7 +223,7 @@ def test_geometry_field_via_validated_llm_schema_payload():
     """End-to-end through the SAME pydantic validation gate the LLM
     boundary actually uses (see llm_schema.py), not just build_model()
     called directly with a hand-built dict."""
-    from modules.llm_schema import validate_extraction_payload
+    from math_rep.modules.llm_schema import validate_extraction_payload
     raw = {
         "problem_domain": "geometry", "equations": [],
         "geometry": {"shape": "triangle", "knowns": {"a": 12, "b": 18, "C": 50}},

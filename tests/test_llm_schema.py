@@ -3,8 +3,8 @@ JSON extraction boundary."""
 import pytest
 from pydantic import ValidationError
 
-from modules.llm_schema import validate_extraction_payload
-from modules.equation_engine import build_model
+from math_rep.modules.llm_schema import validate_extraction_payload
+from math_rep.modules.equation_engine import build_model
 
 
 def test_valid_payload_passes_through_unchanged_in_substance():

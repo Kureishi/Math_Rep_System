@@ -7,11 +7,11 @@ checks the plumbing and the statistics; what it cannot check is CuPy itself -- s
 import numpy as np
 import pytest
 
-from modules import gpu
-from modules import sm_lattice as lat
-from modules import sm_randommatrix as rm
-from modules import sm_stochastic as st
-from modules.sm_common import StatMechError
+from math_rep.modules import gpu
+from math_rep.modules import sm_lattice as lat
+from math_rep.modules import sm_randommatrix as rm
+from math_rep.modules import sm_stochastic as st
+from math_rep.modules.sm_common import StatMechError
 
 FAKE = gpu.Backend(np, "Pretend GPU", True, "numpy")
 

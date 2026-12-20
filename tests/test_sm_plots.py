@@ -5,7 +5,7 @@ import numpy as np
 import plotly.graph_objects as go
 import pytest
 
-from modules import sm_distributions as sd, sm_lattice as sl, sm_meanfield as mf, sm_partition as sp_, sm_plots, sm_randommatrix as rm, sm_stochastic as ss
+from math_rep.modules import sm_distributions as sd, sm_lattice as sl, sm_meanfield as mf, sm_partition as sp_, sm_plots, sm_randommatrix as rm, sm_stochastic as ss
 
 
 def test_thermo_and_population_figures():

@@ -21,10 +21,10 @@ import numpy as np
 import pytest
 import sympy as sp
 
-import modules.plot_snapshot as ps
-import modules.plotter as pl
-from modules.equation_engine import Equation
-from modules.plot_params import residual_expression, solve_for_target
+import math_rep.modules.plot_snapshot as ps
+import math_rep.modules.plotter as pl
+from math_rep.modules.equation_engine import Equation
+from math_rep.modules.plot_params import residual_expression, solve_for_target
 
 PNG = b"\x89PNG\r\n\x1a\n"
 t, u, a, v, d = sp.symbols("t u a v d")

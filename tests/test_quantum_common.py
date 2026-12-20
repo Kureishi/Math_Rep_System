@@ -3,7 +3,7 @@ import numpy as np
 import pytest
 import sympy as sp
 
-from modules.quantum_common import (
+from math_rep.modules.quantum_common import (
     CheckList, ExpressionError, check_expression_syntax, safe_expression, trapezoid_norm, vectorized,
 )
 
@@ -30,7 +30,7 @@ def test_an_unknown_name_is_named_in_the_error():
 
 
 def test_a_refused_expression_never_reaches_sympy(monkeypatch):
-    import modules.quantum_common as qc
+    import math_rep.modules.quantum_common as qc
     monkeypatch.setattr(qc, "parse_expr", lambda *a, **k: (_ for _ in ()).throw(AssertionError("parsed an unsafe expression")))
     with pytest.raises(ExpressionError):
         safe_expression("__import__('os')", ["x"])

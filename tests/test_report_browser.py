@@ -3,7 +3,7 @@ import pytest
 
 playwright_sync = pytest.importorskip("playwright.sync_api")
 
-from modules.report_export import render_export  # noqa: E402
+from math_rep.modules.report_export import render_export  # noqa: E402
 from tests.report_helpers import full_extras, kinematics_ctx  # noqa: E402
 
 

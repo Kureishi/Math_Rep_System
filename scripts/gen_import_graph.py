@@ -32,9 +32,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+PACKAGE = "math_rep"
+SRC = ROOT / PACKAGE          # everything the project ships; module names below are short, relative to it ("modules.verifier", "ui.matrix", "app")
 SKIP_DIRS = {".git", ".github", ".venv", "venv", "env", "__pycache__", "node_modules", "build", "dist",
              "tests", "scripts", "data", ".mypy_cache", ".pytest_cache", ".hypothesis"}
-ENTRY_POINTS = {"app", "cli", "api_server", "math_rep_launcher"}   # the last is the `math-rep` console script from pyproject.toml
+ENTRY_POINTS = {"app", "cli", "api_server", "launcher", "__main__"}   # launcher is the `math-rep` console script from pyproject.toml
 # Referenced only from scripts/ (which this scan skips), so they look unused from the app's side.
 KNOWN_SCRIPT_ONLY = {"ui.build_stamp"}
 START_MARK = "<!-- import-graph:start -->"
@@ -77,17 +79,24 @@ class ImportGraph:
 
 
 def _module_name(path: Path) -> str:
-    parts = list(path.relative_to(ROOT).with_suffix("").parts)
+    parts = list(path.relative_to(SRC).with_suffix("").parts)
     if parts[-1] == "__init__":
         parts = parts[:-1]
     return ".".join(parts)
 
 
+def _short(name: str) -> str:
+    """`math_rep.modules.verifier` -> `modules.verifier`; the bare package name -> "" (it is no module of ours)."""
+    if name == PACKAGE:
+        return ""
+    return name[len(PACKAGE) + 1:] if name.startswith(PACKAGE + ".") else name
+
+
 def _source_files() -> list[Path]:
     found: list[Path] = []
-    for path in sorted(ROOT.rglob("*.py")):
-        rel = path.relative_to(ROOT).parts
-        if any(part in SKIP_DIRS or part.startswith(".") for part in rel[:-1]):
+    for path in sorted(SRC.rglob("*.py")):
+        rel = path.relative_to(SRC).parts
+        if any(part in SKIP_DIRS or part.startswith(".") for part in rel[:-1]) or rel == ("__init__.py",):
             continue
         found.append(path)
     return found
@@ -96,12 +105,13 @@ def _source_files() -> list[Path]:
 def _targets(node: ast.Import | ast.ImportFrom, module: str, is_package: bool) -> list[str]:
     """Every dotted name an import statement could refer to (a package, or a submodule of it)."""
     if isinstance(node, ast.Import):
-        return [alias.name for alias in node.names]
-    base = node.module or ""
+        return [_short(alias.name) for alias in node.names]
+    base = _short(node.module or "") if not node.level else (node.module or "")
     if node.level:
         package = module.split(".") if is_package else module.split(".")[:-1]
         package = package[: len(package) - (node.level - 1)]
         base = ".".join(package + ([base] if base else []))
+    # `from math_rep import cli` names the package, so each imported name is a submodule of it
     return [base] + [f"{base}.{alias.name}" if base else alias.name for alias in node.names]
 
 

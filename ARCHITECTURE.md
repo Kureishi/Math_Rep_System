@@ -1,5 +1,9 @@
 # Architecture
 
+> **Where things are.** All shipped code is one package, `math_rep/`. The paths in this document (`modules/...`, `ui/...`, `app.py`, `cli.py`, `config.py`,
+> `api_server.py`) are relative to it: `modules/verifier.py` is `math_rep/modules/verifier.py`, imported as `math_rep.modules.verifier`. The `app.py` at the top of the
+> repository is only a two-line launcher for `math_rep/app.py`. `tests/`, `scripts/` and `plugins/` sit beside the package and are not installed.
+
 ## Design principle
 
 The LLM is treated as a **translator and narrator**, never as the sole
@@ -88,7 +92,8 @@ problem-chains tab, which both want a single un-retried attempt).
 ## File map
 
 ```
-math-rep-system/
+math-rep-system/                  # the repository. The entries below up to plugins/ (app.py, cli.py, api_server.py, config.py, and the
+│                              #   modules/ and ui/ folders listed later) live INSIDE math_rep/; the app.py at the top level is a launcher
 ├── app.py                    # Streamlit entrypoint -- thin: page config, session
 │                              #   defaults, sidebar, mode dispatch. The pipeline and
 │                              #   every page's actual UI now live in ui/ (below);
@@ -98,7 +103,7 @@ math-rep-system/
 │                              #   workspace, sidebar, pages), so the page shows
 │                              #   something immediately instead of staying blank while
 │                              #   those imports finish.
-├── cli.py                     # non-interactive: `python cli.py solve "..."` -- a single
+├── cli.py                     # non-interactive: `math-rep solve "..."` (or `python -m math_rep.cli solve "..."`) -- a single
 │                              #   extract -> verify attempt with NO retry loop (reports
 │                              #   the first attempt honestly rather than re-prompting)
 ├── api_server.py               # FastAPI REST surface: /solve, /fit, /equivalence,
@@ -120,7 +125,7 @@ math-rep-system/
 │                              #   ubuntu-latest AND windows-latest x Python 3.12/3.14; one BLAS thread per process,
 │                              #   a crashed xdist worker's test is rerun once (see README, Running the tests)
 ├── .pre-commit-config.yaml   # optional local hook: runs the suite before each commit
-├── .streamlit/config.toml    # server.maxUploadSize=500 (MB) -- committed despite
+├── .streamlit/config.toml    # (a copy lives in math_rep/ui/streamlit_config.toml for the installed app) server.maxUploadSize=500 (MB) -- committed despite
 │                              #   .streamlit/ being gitignored (a narrow exception
 │                              #   carves this one file out; secrets.toml etc. stay ignored)
 ├── README.md                 # setup + run instructions

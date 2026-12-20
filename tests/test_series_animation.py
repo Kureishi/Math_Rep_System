@@ -6,9 +6,9 @@ import numpy as np
 import pytest
 import sympy as sp
 
-import modules.series_animation as sa
-from modules.series_animation import fourier_partial_sums, taylor_partial_sums, _fixed_y_range, _rms
-from modules.series_asymptotics import SeriesResult, taylor_series
+import math_rep.modules.series_animation as sa
+from math_rep.modules.series_animation import fourier_partial_sums, taylor_partial_sums, _fixed_y_range, _rms
+from math_rep.modules.series_asymptotics import SeriesResult, taylor_series
 
 x = sp.Symbol("x")
 SQUARE = "Piecewise((-1, x < 0), (1, True))"

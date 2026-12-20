@@ -1,7 +1,7 @@
 """The Chemistry page end to end: balance, stoichiometry, exact pH and titration, kinetics, and the handoff of a rate-law fit to the posterior sampler."""
 import pytest
 
-from modules import next_steps as ns
+from math_rep.modules import next_steps as ns
 from tests.test_ui_smoke import _app
 
 MODE = "🧪 Chemistry"

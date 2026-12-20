@@ -1,8 +1,8 @@
 """The "Ask anything" router: where requests go, why, what gets prefilled, and what it does when unsure."""
 import pytest
 
-from modules import router as rt
-from modules.command_palette import MODE_LABELS
+from math_rep.modules import router as rt
+from math_rep.modules.command_palette import MODE_LABELS
 
 
 def modes(q):

@@ -1,9 +1,9 @@
 import json
 import pytest
 
-from modules.equation_engine import build_model
-from modules.followup import answer_followup
-from modules.verifier import verify
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.followup import answer_followup
+from math_rep.modules.verifier import verify
 
 
 def _kinematics_model():

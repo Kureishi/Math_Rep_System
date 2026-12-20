@@ -4,8 +4,8 @@ import math
 import numpy as np
 import pytest
 
-from modules import cc_conservation as cc
-from modules import cc_convergence as cv
+from math_rep.modules import cc_conservation as cc
+from math_rep.modules import cc_convergence as cv
 
 
 # ---------------------------------------------------------------- the machinery on synthetic problems

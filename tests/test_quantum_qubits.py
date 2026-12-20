@@ -3,8 +3,8 @@ import numpy as np
 import pytest
 from scipy.stats import unitary_group
 
-from modules.quantum_common import ExpressionError
-from modules.quantum_qubits import (
+from math_rep.modules.quantum_common import ExpressionError
+from math_rep.modules.quantum_qubits import (
     GATE_HELP, IDENTITY, MAX_GATES, PAULI, STATE_PRESETS, Noise, axis_angle, bloch_from_angles, bloch_to_density,
     bloch_generator, density_to_bloch, fit_exponential_time, idle_decay_check, parse_gate, parse_sequence, propagate,
     propagate_lindblad, purity, ramsey_curve, rotation_unitary, simulate_sequence, split_sequence, sphere_trajectory_unitary,
@@ -202,7 +202,7 @@ def test_the_bloch_equations_and_the_lindblad_master_equation_give_the_same_stat
 
 
 def test_a_wrong_decay_rate_in_the_bloch_equations_would_be_caught_by_the_lindblad_comparison(monkeypatch):
-    from modules import quantum_qubits as qq
+    from math_rep.modules import quantum_qubits as qq
     monkeypatch.setattr(qq.Noise, "rate_xy", property(lambda self: self.gamma1 / 3 + self.gamma_phi))     # wrong: should be γ1/2
     r = run("H, X", Z, Noise(t1=5.0), idle_time=1.0)
     assert not r.checks.passed
@@ -306,7 +306,7 @@ def test_progress_is_reported_per_gate():
 
 
 def test_a_nonunitary_gate_is_refused():
-    from modules.quantum_qubits import _gate_from_unitary
+    from math_rep.modules.quantum_qubits import _gate_from_unitary
     with pytest.raises(ValueError, match="not unitary"):
         _gate_from_unitary("bad", np.array([[1, 1], [0, 1]], dtype=complex))
 

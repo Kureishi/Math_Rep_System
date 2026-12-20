@@ -12,8 +12,8 @@ that file stays end-to-end through solve_optimization().
 import sympy as sp
 import math
 
-from modules.equation_engine import build_model
-from modules.optimization_utils import (
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.optimization_utils import (
     OptimizationResult, _backfill_point, _classify_critical_point,
     _eliminate_greedy, solve_optimization, gradient_descent_path,
 )
@@ -226,8 +226,8 @@ def test_gradient_descent_path_stops_early_once_converged():
 # ---------------------------------------------------------------- remaining branches (coverage round)
 import pytest
 
-import modules.optimization_utils as ou
-from modules.timeout_utils import ComputationTimeoutError
+import math_rep.modules.optimization_utils as ou
+from math_rep.modules.timeout_utils import ComputationTimeoutError
 
 
 def test_eliminate_greedy_skips_to_next_candidate_when_a_solve_raises(monkeypatch):

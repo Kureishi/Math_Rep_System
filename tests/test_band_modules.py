@@ -4,10 +4,10 @@ import math
 import numpy as np
 import pytest
 
-from modules import band_kp as kp
-from modules import band_links as bl
-from modules import band_tb as bt
-from modules import band_topology as tp
+from math_rep.modules import band_kp as kp
+from math_rep.modules import band_links as bl
+from math_rep.modules import band_tb as bt
+from math_rep.modules import band_topology as tp
 
 
 # ------------------------------------------------------------------------------------------ tight binding

@@ -7,7 +7,7 @@ script code and was exercised only by the interactive app itself (never by
 pytest) -- these tests are new coverage, not a port of something pre-existing.
 """
 
-from modules.pipeline import extract_and_verify, run_pipeline
+from math_rep.modules.pipeline import extract_and_verify, run_pipeline
 from tests.conftest import FakeClient, KINEMATICS_BUGGY_JSON, KINEMATICS_JSON
 
 

@@ -1,7 +1,7 @@
 import pytest
 
-from modules.equation_engine import build_model
-from modules.goal_seek import goal_seek
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.goal_seek import goal_seek
 
 
 def _kinematics_model():

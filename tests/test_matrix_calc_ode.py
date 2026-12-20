@@ -3,9 +3,9 @@ import numpy as np
 import pytest
 import sympy as sp
 
-from modules import matrix_catalog  # noqa: F401
-from modules.matrix_framework import MatrixOpError, run_operation
-from modules.matrix_ode import classify_equilibrium
+from math_rep.modules import matrix_catalog  # noqa: F401
+from math_rep.modules.matrix_framework import MatrixOpError, run_operation
+from math_rep.modules.matrix_ode import classify_equilibrium
 
 M = sp.Matrix
 x, y, t, mu = sp.symbols("x y t mu")

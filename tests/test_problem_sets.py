@@ -5,10 +5,10 @@ import math
 
 import pytest
 
-from modules import problem_sets as ps
-from modules.equation_engine import build_model
-from modules.problem_library import LIBRARY
-from modules.solve_compare import deterministic_report
+from math_rep.modules import problem_sets as ps
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.problem_library import LIBRARY
+from math_rep.modules.solve_compare import deterministic_report
 from tests.conftest import KINEMATICS_BUGGY_JSON
 
 KIN_TEXT, KIN_RAW = LIBRARY["Constant acceleration (kinematics)"]

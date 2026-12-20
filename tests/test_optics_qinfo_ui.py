@@ -7,25 +7,25 @@ import pytest
 import sympy as sp
 from streamlit.testing.v1 import AppTest
 
-import modules.chains as chains_module
-import modules.history as history_module
-import modules.settings_profiles as profiles_module
-import modules.templates as templates_module
-from modules import layout_audit, palette
-from modules import matrix_core as mc
-from modules import matrix_links as ml
-from modules import optics_films as of
-from modules import optics_plots as op
-from modules import optics_polarization as opol
-from modules import optics_rays as orays
-from modules import qinfo_channels as qc
-from modules import qinfo_core as qcore
-from modules import qinfo_lindblad as ql
-from modules import qinfo_plots as qp
-from modules import router as rt
-from modules.command_palette import MODE_LABELS
+import math_rep.modules.chains as chains_module
+import math_rep.modules.history as history_module
+import math_rep.modules.settings_profiles as profiles_module
+import math_rep.modules.templates as templates_module
+from math_rep.modules import layout_audit, palette
+from math_rep.modules import matrix_core as mc
+from math_rep.modules import matrix_links as ml
+from math_rep.modules import optics_films as of
+from math_rep.modules import optics_plots as op
+from math_rep.modules import optics_polarization as opol
+from math_rep.modules import optics_rays as orays
+from math_rep.modules import qinfo_channels as qc
+from math_rep.modules import qinfo_core as qcore
+from math_rep.modules import qinfo_lindblad as ql
+from math_rep.modules import qinfo_plots as qp
+from math_rep.modules import router as rt
+from math_rep.modules.command_palette import MODE_LABELS
 
-APP_PATH = str(Path(__file__).resolve().parent.parent / "app.py")
+APP_PATH = str(Path(__file__).resolve().parent.parent / "math_rep" / "app.py")
 OPTICS, QINFO, WORKBENCH = "🔭 Optics: transfer matrices", "🧬 Quantum information", "🔢 Matrix workbench"
 M = sp.Matrix
 
@@ -237,7 +237,7 @@ def test_every_channel_kind_renders_and_composition_works():
 
 
 def qc_kinds() -> list[str]:
-    from ui.qinfo import CHANNELS
+    from math_rep.ui.qinfo import CHANNELS
     return list(CHANNELS)
 
 

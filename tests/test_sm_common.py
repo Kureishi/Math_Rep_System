@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from modules import sm_common as sc
+from math_rep.modules import sm_common as sc
 
 
 def test_resolve_seed_is_concrete_and_reproducible():

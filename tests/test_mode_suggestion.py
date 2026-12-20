@@ -5,9 +5,9 @@ from pathlib import Path
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from modules import router
+from math_rep.modules import router
 
-APP = str(Path(__file__).parent.parent / "app.py")
+APP = str(Path(__file__).parent.parent / "math_rep" / "app.py")
 
 # ordinary word problems, from every area the solver handles: none may be offered a different mode
 WORD_PROBLEMS = [

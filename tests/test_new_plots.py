@@ -1,9 +1,9 @@
-from modules.equation_engine import build_model
-from modules.dependency_graph import build_dependency_graph
-from modules.sensitivity import sweep_input, tornado_analysis
-from modules.verifier import _known_substitutions
-from modules.plotter import build_dependency_graph_plot, build_tornado_chart, build_sweep_chart
-from modules.plot_snapshot import snapshot_dependency_graph, snapshot_tornado_chart, snapshot_sweep_chart
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.dependency_graph import build_dependency_graph
+from math_rep.modules.sensitivity import sweep_input, tornado_analysis
+from math_rep.modules.verifier import _known_substitutions
+from math_rep.modules.plotter import build_dependency_graph_plot, build_tornado_chart, build_sweep_chart
+from math_rep.modules.plot_snapshot import snapshot_dependency_graph, snapshot_tornado_chart, snapshot_sweep_chart
 
 
 def _kinematics_two_eq_model():

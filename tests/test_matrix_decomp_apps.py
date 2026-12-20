@@ -6,9 +6,9 @@ import numpy as np
 import pytest
 import sympy as sp
 
-from modules import matrix_catalog  # noqa: F401
-from modules.matrix_core import from_numpy
-from modules.matrix_framework import MatrixOpError, run_operation
+from math_rep.modules import matrix_catalog  # noqa: F401
+from math_rep.modules.matrix_core import from_numpy
+from math_rep.modules.matrix_framework import MatrixOpError, run_operation
 
 M = sp.Matrix
 

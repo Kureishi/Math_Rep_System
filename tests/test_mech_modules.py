@@ -4,14 +4,14 @@ import math
 import numpy as np
 import pytest
 
-from modules import cc_hamiltonian as ch
-from modules import mech_common as mc
-from modules import mech_constraints as mcn
-from modules import mech_links as ml
-from modules import mech_modes as mm
-from modules import mech_poisson as mp
-from modules import mech_rigid as mr
-from modules.mech_common import MechError
+from math_rep.modules import cc_hamiltonian as ch
+from math_rep.modules import mech_common as mc
+from math_rep.modules import mech_constraints as mcn
+from math_rep.modules import mech_links as ml
+from math_rep.modules import mech_modes as mm
+from math_rep.modules import mech_poisson as mp
+from math_rep.modules import mech_rigid as mr
+from math_rep.modules.mech_common import MechError
 
 
 # ------------------------------------------------------------------------------------------ trajectories and the action principle

@@ -5,14 +5,14 @@ import re
 
 import pytest
 
-import modules.chains as chains_module
-import modules.history as history
-from modules import view_state as vs
-from modules.equation_engine import build_model
-from modules.project_bundle import export_bundle, import_bundle
-from modules.solver import compute_steps
-from modules.verifier import verify
-from modules.workspace import Workspace
+import math_rep.modules.chains as chains_module
+import math_rep.modules.history as history
+from math_rep.modules import view_state as vs
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.project_bundle import export_bundle, import_bundle
+from math_rep.modules.solver import compute_steps
+from math_rep.modules.verifier import verify
+from math_rep.modules.workspace import Workspace
 from tests.conftest import FakeClient, KINEMATICS_TWO_TARGET_JSON
 
 

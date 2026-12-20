@@ -1,7 +1,7 @@
 import pytest
 
-from modules.equation_engine import build_model
-from modules.parameter_sweep import sweep_parameters, sweep_result_to_grid, MAX_GRID_POINTS
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.parameter_sweep import sweep_parameters, sweep_result_to_grid, MAX_GRID_POINTS
 
 
 def _force_model():

@@ -1,7 +1,7 @@
 """The structured report content every export format renders from (modules/report_content.py)."""
 import pytest
 
-from modules.report_content import (
+from math_rep.modules.report_content import (
     DEFAULT_PRESET, PRESETS, SECTION_DESCRIPTIONS, SECTION_IDS, SECTION_TITLES, SECTIONS, ReportExtras,
     build_sections, mc_run_dict, unknown_sections,
 )
@@ -86,7 +86,7 @@ def test_derived_equations_carry_latex_and_a_style_hint():
     assert equations and all(b.style == "plain" for b in equations)
     step_eqs = [b for b in next(s for s in sections() if s.id == "steps").blocks if b.kind == "equation"]
     # every step is typeset math ("step"), except a sentence (the "Technique" step), which is plain text ("raw") so it keeps its spaces
-    from modules.latex_text import looks_like_prose
+    from math_rep.modules.latex_text import looks_like_prose
     assert step_eqs and all(b.style == ("raw" if looks_like_prose(b.text) else "step") for b in step_eqs)
     assert any(b.style == "raw" for b in step_eqs) and any(b.style == "step" for b in step_eqs)
 
@@ -197,7 +197,7 @@ def test_live_figures_are_only_built_when_asked_for():
 
 
 def test_mc_run_dict_reads_a_result():
-    from modules.monte_carlo import MonteCarloResult
+    from math_rep.modules.monte_carlo import MonteCarloResult
     r = MonteCarloResult(target="a", samples=[1.0], n_requested=10, n_failed=1, seed=3, mean=1.0, std=0.1, p5=0.9,
                          p95=1.1, inputs=["u ~ N(1, 0.1)"])
     d = mc_run_dict(r, "m")

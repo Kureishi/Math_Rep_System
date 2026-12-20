@@ -11,7 +11,7 @@ import shutil
 import pytest
 from PIL import Image, ImageDraw
 
-from modules.ocr import ocr_extract
+from math_rep.modules.ocr import ocr_extract
 
 TESSERACT_AVAILABLE = shutil.which("tesseract") is not None
 

@@ -1,8 +1,8 @@
 import sympy as sp
 
-from modules.equation_engine import build_model
-from modules.physical_validity import filter_physically_valid
-from modules.solver import compute_steps
+from math_rep.modules.equation_engine import build_model
+from math_rep.modules.physical_validity import filter_physically_valid
+from math_rep.modules.solver import compute_steps
 
 
 def _projectile_model(with_domain=True):

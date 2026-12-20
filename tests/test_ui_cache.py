@@ -11,8 +11,8 @@ import numpy as np
 import pytest
 import sympy as sp
 
-import ui.cache as cache
-from modules.equation_engine import build_model
+import math_rep.ui.cache as cache
+from math_rep.modules.equation_engine import build_model
 from tests.test_ode_trajectories import decay_model
 
 

@@ -4,9 +4,9 @@ import math
 import numpy as np
 import pytest
 
-from modules import gpu
-from modules import showcase as sc
-from modules import showcase_plots as sp
+from math_rep.modules import gpu
+from math_rep.modules import showcase as sc
+from math_rep.modules import showcase_plots as sp
 
 
 # ------------------------------------------------------------------------------------------ black-hole image

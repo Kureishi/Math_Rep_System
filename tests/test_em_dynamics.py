@@ -4,11 +4,11 @@ import math
 import numpy as np
 import pytest
 
-from modules import em_energy as ee
-from modules import em_maxwell as emx
-from modules import em_radiation as er
-from modules import em_statics as es
-from modules.em_common import C0, EMError, EPS0, MU0
+from math_rep.modules import em_energy as ee
+from math_rep.modules import em_maxwell as emx
+from math_rep.modules import em_radiation as er
+from math_rep.modules import em_statics as es
+from math_rep.modules.em_common import C0, EMError, EPS0, MU0
 
 SMALL = dict(cells=360, length=6.0, source_z=2.0, t_end=45e-9)
 
