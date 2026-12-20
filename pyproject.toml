@@ -12,7 +12,7 @@ keywords = ["mathematics", "physics", "sympy", "streamlit", "education", "symbol
 # Choose a licence, add a LICENSE file at the repository root, then uncomment ONE of these (without one, the code is "all rights reserved"
 # and PyPI shows no licence):
 # license = "MIT"
-# license-files = ["LICENSE"]
+license-files = ["LICENSE"]
 # authors = [{ name = "Kureishi Shivanand", email = "kureishi.shivanand587@gmail.com" }]
 classifiers = [
     "Development Status :: 4 - Beta",
