@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import Any
 
 from config import settings
-from modules import gpu
+from modules import gpu, paths
 
 STATUSES = ("ok", "warn", "fail", "info")
 ICONS = {"ok": "✅", "warn": "🟡", "fail": "❌", "info": "ℹ️"}
@@ -176,7 +176,7 @@ def check_pipeline() -> Check:
 
 
 def check_data_folder(data_dir: Path | None = None) -> Check:
-    folder = data_dir or ROOT / "data"
+    folder = data_dir or paths.data_dir()
     try:
         folder.mkdir(parents=True, exist_ok=True)
         with tempfile.NamedTemporaryFile(dir=folder, prefix=".health-", delete=True) as probe:

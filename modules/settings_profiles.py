@@ -15,11 +15,11 @@ purpose is to NOT reset when the browser tab closes.
 """
 import sqlite3
 
+from modules.paths import data_dir
 from modules.db_util import ClosingConnection
 from dataclasses import dataclass
-from pathlib import Path
 
-DB_PATH = Path(__file__).resolve().parent.parent / "data" / "settings_profiles.db"
+DB_PATH = data_dir() / "settings_profiles.db"
 
 # the specific config.py Settings fields a profile actually covers --
 # deliberately excludes connection config (lm_studio_base_url, the api

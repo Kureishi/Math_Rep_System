@@ -23,6 +23,11 @@ source venv/bin/activate        # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
+**Or install it as a package** (once published; see `PUBLISHING.md`): `pip install math-rep`, then run `math-rep` to open the app (`math-rep solve ...` and
+`math-rep api` are the command-line tools and the REST server; `pip install "math-rep[api]"` adds the API's packages). An installed copy keeps its databases and
+your plugin modes in a per-user folder (`~/.local/share/math-rep`, `%LOCALAPPDATA%\math-rep`, or `~/Library/Application Support/math-rep`) instead of beside the
+code; set `MATH_REP_HOME` to choose another. Running from a clone is unchanged.
+
 Run `pip install` in the **same activated environment you start `streamlit` from**. `requirements.txt` is everything the app uses, pinned to the versions the test
 suite runs against. Four other files are optional: `requirements-api.txt` (adds FastAPI and uvicorn for the REST API: `uvicorn api_server:app`),
 `requirements-dev.txt` (pytest, mypy and friends, for running the tests), `requirements-gpu.txt` (CuPy for GPU acceleration, see below), and `requirements-jax.txt` (JAX for the research tools).

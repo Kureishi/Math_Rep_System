@@ -26,15 +26,15 @@ import math
 import sqlite3
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
-from pathlib import Path
 from typing import Any
 
+from modules.paths import data_dir
 from modules import problem_sets as ps
 from modules.db_migrations import apply_migrations
 from modules.db_util import ClosingConnection
 from modules.problem_library import LIBRARY, LIBRARY_CONCEPTS
 
-DB_PATH = Path(__file__).resolve().parent.parent / "data" / "practice.db"
+DB_PATH = data_dir() / "practice.db"
 START_EASE = 2.5
 MIN_EASE = 1.3
 MAX_INTERVAL_DAYS = 365

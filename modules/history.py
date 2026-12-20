@@ -12,8 +12,8 @@ import json
 import sqlite3
 from dataclasses import asdict
 from datetime import date, datetime, timedelta
-from pathlib import Path
 
+from modules.paths import data_dir
 from modules.db_util import ClosingConnection
 from modules.equation_engine import ProblemModel, build_model
 from modules.verifier import VerificationReport, CheckResult
@@ -22,7 +22,7 @@ from modules.similarity import problem_shape, find_similar_shapes
 from modules.concept_index import concept_tags_for_model
 from modules.db_migrations import apply_migrations
 
-DB_PATH = Path(__file__).resolve().parent.parent / "data" / "history.db"
+DB_PATH = data_dir() / "history.db"
 
 # Keeps history.db from growing unbounded over months of use, and caps
 # how much a single query (list_recent, find_similar's full-table scan)

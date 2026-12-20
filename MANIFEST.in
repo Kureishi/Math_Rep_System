@@ -1,0 +1,9 @@
+# What the source distribution (sdist) carries beyond the files setuptools already finds from pyproject.toml.
+include README.md ARCHITECTURE.md PUBLISHING.md
+include requirements*.txt
+include .streamlit/config.toml
+include plugins/README.md plugins/_example_mode.py
+recursive-include tests *.py
+recursive-include scripts *.py
+prune data
+global-exclude __pycache__ *.py[cod] *.db *.log

@@ -23,11 +23,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from types import ModuleType
 
+from modules import paths
 from modules.mode_spec import GROUP_ORDER, ModeSpec
 
 ROOT = Path(__file__).resolve().parent.parent
 BUILTIN_PACKAGE = "modules.modes"
-PLUGIN_DIR = ROOT / "plugins"
+PLUGIN_DIR = paths.plugin_dir()
 PLUGIN_PACKAGE = "plugins"
 
 

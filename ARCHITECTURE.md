@@ -479,6 +479,7 @@ math-rep-system/
     │                                 #   MODE_LABELS are DERIVED from the mode declarations (mode_registry.py)
     ├── mode_spec.py                   # ModeSpec: the declaration of one mode (label, keywords, page, order)
     ├── mode_registry.py               # discovers modules/modes/*.py and plugins/*.py; a broken file is skipped and reported
+    ├── paths.py                       # where data/ and plugins/ live: the project folder from a checkout, a per-user folder when pip-installed (MATH_REP_HOME overrides)
     ├── modes/                         # one tiny declaration file per built-in mode: add a mode by adding a file
     ├── palette.py                     # colour-blind-safe palette, contrast / colour-difference tools, chart descriptions
     ├── db_migrations.py               # lightweight, dependency-free schema-migration

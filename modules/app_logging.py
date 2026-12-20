@@ -25,9 +25,9 @@ silently going wrong" from three edits instead of dozens.
 """
 import logging
 from logging.handlers import RotatingFileHandler
-from pathlib import Path
+from modules.paths import data_dir
 
-LOG_PATH = Path(__file__).resolve().parent.parent / "data" / "app.log"
+LOG_PATH = data_dir() / "app.log"
 _MAX_BYTES = 5 * 1024 * 1024  # 5 MB per file
 _BACKUP_COUNT = 3             # keep up to 3 rotated-out files alongside the current one
 

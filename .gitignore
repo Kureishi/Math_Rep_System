@@ -12,3 +12,9 @@ htmlcov/
 plugins/*.py
 !plugins/_*.py
 figure_layout_audit.txt
+
+# Built distributions (python -m build) and local packaging state
+dist/
+build/
+*.egg-info/
+PUBLISHING.md

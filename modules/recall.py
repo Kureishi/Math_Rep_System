@@ -19,16 +19,16 @@ import sqlite3
 from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from pathlib import Path
 
 import numpy as np
 
+from modules.paths import data_dir
 from modules.app_logging import logger
 from modules.db_migrations import apply_migrations
 from modules.db_util import ClosingConnection
 from modules.similarity import jaccard_similarity
 
-DB_PATH = Path(__file__).resolve().parent.parent / "data" / "embeddings.db"
+DB_PATH = data_dir() / "embeddings.db"
 WEIGHTS = {"meaning": 0.5, "wording": 0.3, "shape": 0.2}
 SAME, VERY_SIMILAR, RELATED = 0.85, 0.65, 0.40
 EMBED_BATCH = 32

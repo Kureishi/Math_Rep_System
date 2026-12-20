@@ -31,13 +31,13 @@ import json
 import sqlite3
 from dataclasses import dataclass, field
 from datetime import datetime
-from pathlib import Path
 
+from modules.paths import data_dir
 from modules.db_util import ClosingConnection
 from modules.equation_engine import ProblemModel, build_model, target_kind
 from modules.verifier import _solve_sympy
 
-DB_PATH = Path(__file__).resolve().parent.parent / "data" / "chains.db"
+DB_PATH = data_dir() / "chains.db"
 
 MAX_STEPS_PER_CHAIN = 50  # a sanity cap, not a hard product limit -- keeps a single
                             # resolve_chain() pass bounded even on a runaway chain

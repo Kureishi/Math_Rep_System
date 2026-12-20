@@ -16,3 +16,5 @@ reuse a built-in mode's label (the built-in wins).
 **Order:** `order` sets the position within the sidebar section (built-ins are 10, 20, ... 240; plugins default to 5000, after them).
 
 **Group:** `group` is the sidebar section: "Solve", "Science", "Simulation labs" or "Tools" (the default); any other name gets a section of its own after those.
+
+**Installed with `pip install math-rep`?** The plugin folder is then `plugins/` inside the app's per-user folder, next to `data/` (see `modules/paths.py`; `MATH_REP_HOME` moves it), not this one.

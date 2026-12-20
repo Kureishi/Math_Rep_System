@@ -34,7 +34,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SKIP_DIRS = {".git", ".github", ".venv", "venv", "env", "__pycache__", "node_modules", "build", "dist",
              "tests", "scripts", "data", ".mypy_cache", ".pytest_cache", ".hypothesis"}
-ENTRY_POINTS = {"app", "cli", "api_server"}
+ENTRY_POINTS = {"app", "cli", "api_server", "math_rep_launcher"}   # the last is the `math-rep` console script from pyproject.toml
 # Referenced only from scripts/ (which this scan skips), so they look unused from the app's side.
 KNOWN_SCRIPT_ONLY = {"ui.build_stamp"}
 START_MARK = "<!-- import-graph:start -->"

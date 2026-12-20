@@ -104,7 +104,7 @@ jobs:
         # why ui/ is included. Only needs to run once, not once per
         # hash-seed value -- it doesn't execute anything.
         if: matrix.hash-seed == '0'
-        run: mypy modules/ ui/ app.py cli.py config.py api_server.py
+        run: mypy modules/ ui/ app.py cli.py config.py api_server.py math_rep_launcher.py
 
       - name: Run the test suite (full, with coverage)
         # ONE cell of the matrix runs everything -- the slow engine tests included -- and measures coverage (it
